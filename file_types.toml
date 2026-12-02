@@ -1,0 +1,93 @@
+# The registry of file types: the number in the first byte of every file header, for every file NaviPuter reads or
+# writes, shared or device-only. This is the only place a number is written; a format names its type.
+#
+# Rules, enforced by navification.load:
+# - ids are 1 to 255; 0 is never assigned, so a blank header can never pass as a known type
+# - an id or a name is given once
+# - a retired id keeps its entry, with the reason, and is never assigned again: a new layout takes a new id
+# - made_by is "pipeline" (made on the PC) or "device"
+# - format names the definition in formats/, for a file whose layout is shared; a device-only file has none
+
+[[type]]
+id = 1
+name = "SOLAR_EPHEMERIS"
+file = "solar.bin"
+made_by = "pipeline"
+format = "solar_ephemeris"
+
+[[type]]
+id = 2
+name = "STAR_CATALOGUE"
+file = "stars-catalog.bin"
+made_by = "pipeline"
+format = "star_catalogue"
+
+[[type]]
+id = 3
+name = "STAR_POSITIONS"
+file = "stars.bin"
+made_by = "pipeline"
+format = "star_positions"
+
+[[type]]
+id = 4
+name = "SOLAR_CATALOGUE"
+file = "solar-catalog.bin"
+made_by = "pipeline"
+format = "solar_catalogue"
+
+[[type]]
+id = 10
+name = "PERSISTENCE"
+file = "persist.bin"
+made_by = "device"
+
+[[type]]
+id = 11
+name = "OBSERVATIONS"
+file = "observations.bin"
+made_by = "device"
+
+[[type]]
+id = 12
+name = "INTERCEPTS"
+file = "intercepts.bin"
+made_by = "device"
+
+[[type]]
+id = 13
+name = "FIXES"
+file = "fixes.bin"
+made_by = "device"
+
+[[type]]
+id = 14
+retired = "results.bin before the run of a running fix was kept; superseded by 17"
+
+[[type]]
+id = 15
+name = "RESULT_OBSERVATIONS"
+file = "result-observations.bin"
+made_by = "device"
+
+[[type]]
+id = 16
+name = "RESULT_INTERCEPTS"
+file = "result-intercepts.bin"
+made_by = "device"
+
+[[type]]
+id = 17
+name = "RESULTS"
+file = "results.bin"
+made_by = "device"
+
+[[type]]
+id = 100
+retired = "body.idx before its header kept the count of matches; superseded by 101"
+
+[[type]]
+id = 101
+name = "INDEX"
+file = "body.idx"
+made_by = "device"

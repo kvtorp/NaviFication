@@ -1,0 +1,587 @@
+"""
+The one reading of the definitions: the file type registry, the formats, the decisions and the source manifest, turned
+into plain objects with every offset and size worked out, and every rule checked. Both projects' code generators build
+on what this returns, so the two can never compute a layout differently.
+
+Standard library only: it runs in PlatformIO's own Python as well as in the pipeline's.
+
+    from navification.load import load
+    definitions = load()                 # the definitions next to this package
+    definitions.formats["star_positions"].record.size     # 20
+
+A definition that breaks a rule raises DefinitionError, listing every problem found, not just the first.
+"""
+
+import os
+import re
+import tomllib
+from dataclasses import dataclass, field
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Every header and record ends with the two bytes of its UBX checksum, which a definition does not declare
+CHECKSUM_SIZE = 2
+
+SCALAR_SIZES = {"u8": 1, "u16": 2, "u24": 3, "u32": 4, "i8": 1, "i16": 2, "i32": 4, "f32": 4, "f64": 8}
+UNSIGNED = ("u8", "u16", "u24", "u32")
+
+MADE_BY = ("pipeline", "device")
+FILE_TYPE_FIELD = "file_type"
+
+SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
+UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+SCALAR_TYPE = re.compile(r"^(u8|u16|u24|u32|i8|i16|i32|f32|f64)((?:\[[A-Za-z0-9_]+\])*)$")
+ASCII_TYPE = re.compile(r"^ascii\[(\d+)\]$")
+DIMENSION = re.compile(r"\[([A-Za-z0-9_]+)\]")
+
+
+class DefinitionError(Exception):
+    """The definitions break one or more rules; the message lists them all."""
+
+    def __init__(self, problems):
+        self.problems = list(problems)
+        super().__init__("The definitions break their rules:\n" + "\n".join("- " + p for p in self.problems))
+
+
+@dataclass(frozen=True)
+class Field:
+    name: str
+    type: str               # as written, such as "f32[3][coefficients]"
+    base: str               # the scalar type, or "ascii"
+    dimensions: tuple       # array sizes, () for a scalar; an ascii field's length is in length
+    length: int             # ascii only: the number of bytes
+    offset: int
+    size: int               # bytes, all elements
+    key: bool
+    unit: str
+
+    @property
+    def element_size(self):
+        return self.length if self.base == "ascii" else SCALAR_SIZES[self.base]
+
+
+@dataclass(frozen=True)
+class Part:
+    """A header or a record: its fields in order, then the checksum."""
+    fields: tuple
+    size: int               # the whole, checksum included
+
+    def field(self, name):
+        return next((f for f in self.fields if f.name == name), None)
+
+
+@dataclass(frozen=True)
+class Operand:
+    kind: str               # "record", "header" or "number"
+    name: str               # the field, for "record" and "header"
+    value: int              # for "number"
+
+
+@dataclass(frozen=True)
+class IndexRule:
+    """Where a record sits in its file, from its key fields and the header's fields: a sum of products."""
+    text: str
+    terms: tuple            # of tuples of Operand: the products that are summed
+
+
+@dataclass(frozen=True)
+class FileType:
+    id: int
+    name: str
+    file: str
+    made_by: str
+    format: str             # the format's name, "" for a device-only file
+
+
+@dataclass(frozen=True)
+class Retired:
+    id: int
+    reason: str
+
+
+@dataclass(frozen=True)
+class Format:
+    name: str
+    file_type: FileType
+    constants: dict
+    header: Part
+    record: Part
+    index: IndexRule
+
+
+@dataclass(frozen=True)
+class Body:
+    number: int
+    name: str
+    used: bool
+    target: int             # NAIF id
+    center: int             # NAIF id
+
+
+@dataclass(frozen=True)
+class Star:
+    index: int
+    name: str
+    hip: int
+    model: str              # "" for the catalogue's straight line
+
+
+@dataclass(frozen=True)
+class DataSet:
+    name: str
+    planets_start: str      # ISO date, 1 January
+    planets_years: int
+    stars_start_year: int
+    stars_years: int
+
+
+@dataclass(frozen=True)
+class Source:
+    key: str
+    file: str
+    url: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Definitions:
+    root: str
+    file_types: tuple       # the active ones, by id
+    retired: tuple
+    formats: dict           # name to Format
+    bodies: tuple
+    stars: tuple
+    data_sets: tuple
+    kernel: str             # the source key of the planetary ephemeris
+    sources: dict           # key to Source
+    revision: str = field(default="")
+
+    def file_type(self, name):
+        return next((t for t in self.file_types if t.name == name), None)
+
+
+def read_toml(path, problems):
+    try:
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        problems.append(f"{os.path.relpath(path)}: {error}")
+        return {}
+
+
+# ************** File types
+
+def load_file_types(root, problems):
+    data = read_toml(os.path.join(root, "file_types.toml"), problems)
+    active = []
+    retired = []
+    ids = set()
+    names = set()
+
+    for entry in data.get("type", []):
+        type_id = entry.get("id")
+
+        if not isinstance(type_id, int) or not 1 <= type_id <= 255:
+            problems.append(f"file_types.toml: id {type_id!r} is not 1 to 255 (0 is never assigned)")
+            continue
+
+        if type_id in ids:
+            problems.append(f"file_types.toml: id {type_id} is given twice")
+            continue
+
+        ids.add(type_id)
+
+        if "retired" in entry:
+            extra = set(entry) - {"id", "retired"}
+
+            if extra:
+                problems.append(f"file_types.toml: retired id {type_id} also has {sorted(extra)}; it can never be "
+                                f"assigned again")
+
+            retired.append(Retired(type_id, str(entry["retired"])))
+            continue
+
+        name = entry.get("name", "")
+        made_by = entry.get("made_by", "")
+
+        if not UPPER_SNAKE.match(name):
+            problems.append(f"file_types.toml: id {type_id} has name {name!r}, not UPPER_SNAKE_CASE")
+
+        if name in names:
+            problems.append(f"file_types.toml: name {name} is given twice")
+
+        if made_by not in MADE_BY:
+            problems.append(f"file_types.toml: {name} is made by {made_by!r}, not one of {MADE_BY}")
+
+        if made_by == "pipeline" and not entry.get("format"):
+            problems.append(f"file_types.toml: {name} is made by the pipeline, but names no format")
+
+        names.add(name)
+        active.append(FileType(type_id, name, entry.get("file", ""), made_by, entry.get("format", "")))
+
+    return tuple(sorted(active, key=lambda t: t.id)), tuple(sorted(retired, key=lambda r: r.id))
+
+
+# ************** Formats
+
+def parse_type(text, constants, where, problems):
+    """The base, the array dimensions and the ascii length of a type, or None if it is not one."""
+    ascii_match = ASCII_TYPE.match(text)
+
+    if ascii_match:
+        return "ascii", (), int(ascii_match.group(1))
+
+    scalar_match = SCALAR_TYPE.match(text)
+
+    if not scalar_match:
+        problems.append(f"{where}: type {text!r} is unknown")
+        return None
+
+    dimensions = []
+
+    for dimension in DIMENSION.findall(scalar_match.group(2)):
+        value = int(dimension) if dimension.isdigit() else constants.get(dimension)
+
+        if not isinstance(value, int) or value < 1:
+            problems.append(f"{where}: array size {dimension!r} is not a positive number or a constant")
+            return None
+
+        dimensions.append(value)
+
+    return scalar_match.group(1), tuple(dimensions), 0
+
+
+def load_part(entries, constants, where, problems):
+    fields = []
+    offset = 0
+    names = set()
+
+    for entry in entries:
+        name = entry.get("name", "")
+        here = f"{where} field {name!r}"
+
+        if not SNAKE.match(name):
+            problems.append(f"{here}: the name is not snake_case")
+
+        if name in names:
+            problems.append(f"{here}: the name is given twice")
+
+        names.add(name)
+        parsed = parse_type(entry.get("type", ""), constants, here, problems)
+
+        if parsed is None:
+            continue
+
+        base, dimensions, length = parsed
+        count = 1
+
+        for dimension in dimensions:
+            count *= dimension
+
+        size = length if base == "ascii" else SCALAR_SIZES[base] * count
+        fields.append(Field(name, entry["type"], base, dimensions, length, offset, size, bool(entry.get("key", False)),
+                            entry.get("unit", "")))
+        offset += size
+
+    return Part(tuple(fields), offset + CHECKSUM_SIZE)
+
+
+OPERAND = re.compile(r"^(?:(header)\.)?([a-z][a-z0-9_]*)$|^(\d+)$")
+
+
+def parse_index(text, header, record, where, problems):
+    terms = []
+
+    for term_text in text.split("+"):
+        operands = []
+
+        for factor in term_text.split("*"):
+            factor = factor.strip()
+            match = OPERAND.match(factor)
+
+            if not match:
+                problems.append(f"{where}: {factor!r} in the index rule is not a field, header.field or a number")
+                continue
+
+            if match.group(3):
+                operands.append(Operand("number", "", int(match.group(3))))
+                continue
+
+            kind = "header" if match.group(1) else "record"
+            part = header if kind == "header" else record
+            named = part.field(match.group(2))
+
+            if named is None:
+                problems.append(f"{where}: the index rule uses {factor}, which is not a {kind} field")
+                continue
+
+            if named.base not in UNSIGNED or named.dimensions:
+                problems.append(f"{where}: the index rule uses {factor}, which is not an unsigned integer")
+
+            if kind == "record" and not named.key:
+                problems.append(f"{where}: the index rule uses {factor}, which is not a key field")
+
+            operands.append(Operand(kind, named.name, 0))
+
+        terms.append(tuple(operands))
+
+    used = {o.name for term in terms for o in term if o.kind == "record"}
+
+    for key in (f.name for f in record.fields if f.key):
+        if key not in used:
+            problems.append(f"{where}: key field {key} is not used by the index rule")
+
+    return IndexRule(text, tuple(terms))
+
+
+def load_format(root, name, file_types, problems):
+    where = f"formats/{name}.toml"
+    data = read_toml(os.path.join(root, "formats", name + ".toml"), problems)
+
+    if not data:
+        return None
+
+    constants = data.get("constants", {})
+    type_name = data.get("file_type", "")
+    file_type = next((t for t in file_types if t.name == type_name), None)
+
+    if file_type is None:
+        problems.append(f"{where}: file_type {type_name!r} is not an active type in file_types.toml")
+        return None
+
+    if file_type.format != name:
+        problems.append(f"{where}: is for {type_name}, but file_types.toml gives {type_name} the format "
+                        f"{file_type.format!r}")
+
+    header = load_part(data.get("header", {}).get("fields", []), constants, where + " header", problems)
+    record = load_part(data.get("record", {}).get("fields", []), constants, where + " record", problems)
+
+    first = header.fields[0] if header.fields else None
+
+    if first is None or first.name != FILE_TYPE_FIELD or first.type != "u8":
+        problems.append(f"{where}: the header does not start with {FILE_TYPE_FIELD}, u8")
+
+    keys = [f for f in record.fields if f.key]
+
+    if not keys:
+        problems.append(f"{where}: the record has no key field, so its position could not be read from it")
+
+    index_text = data.get("record", {}).get("index", "")
+
+    if not index_text:
+        problems.append(f"{where}: the record has no index rule")
+        return None
+
+    index = parse_index(index_text, header, record, where, problems)
+
+    return Format(name, file_type, dict(constants), header, record, index)
+
+
+def load_formats(root, file_types, problems):
+    formats = {}
+    folder = os.path.join(root, "formats")
+    files = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".toml")) if os.path.isdir(folder) else []
+
+    for name in files:
+        loaded = load_format(root, name, file_types, problems)
+
+        if loaded is not None:
+            formats[name] = loaded
+
+    for file_type in file_types:
+        if file_type.format and file_type.format not in files:
+            problems.append(f"file_types.toml: {file_type.name} names format {file_type.format!r}, which has no "
+                            f"file in formats/")
+
+    return formats
+
+
+# ************** Decisions
+
+def unsigned_limit(part, name):
+    named = part.field(name) if part else None
+    return (1 << (8 * SCALAR_SIZES[named.base])) - 1 if named else None
+
+
+def load_bodies(root, formats, problems):
+    data = read_toml(os.path.join(root, "decisions", "bodies.toml"), problems)
+    catalogue = formats.get("solar_catalogue")
+    name_length = catalogue.record.field("name").length if catalogue and catalogue.record.field("name") else 16
+    bodies = []
+
+    for entry in data.get("body", []):
+        body = Body(entry.get("number", -1), entry.get("name", ""), bool(entry.get("used", False)),
+                    entry.get("target", -1), entry.get("center", -1))
+
+        if not 0 <= body.number < 128:
+            problems.append(f"decisions/bodies.toml: {body.name}: number {body.number} is not 0 to 127 (from 128 "
+                            f"the numbers are stars)")
+
+        if not body.name or len(body.name.encode("ascii", "replace")) > name_length:
+            problems.append(f"decisions/bodies.toml: name {body.name!r} is empty or longer than {name_length}")
+
+        bodies.append(body)
+
+    numbers = [b.number for b in bodies]
+
+    if numbers != list(range(len(bodies))):
+        problems.append(f"decisions/bodies.toml: the numbers {numbers} do not run 0, 1, 2 ... in order; the "
+                        f"catalogue and ephemeris records are indexed by them")
+
+    return tuple(bodies)
+
+
+def load_stars(root, formats, problems):
+    data = read_toml(os.path.join(root, "decisions", "stars.toml"), problems)
+    catalogue = formats.get("star_catalogue")
+    name_length = catalogue.record.field("star_name").length if catalogue and catalogue.record.field(
+        "star_name") else 16
+    limit = unsigned_limit(catalogue.header if catalogue else None, "num_stars") or 255
+    stars = []
+    names = set()
+
+    for index, entry in enumerate(data.get("star", [])):
+        star = Star(index, entry.get("name", ""), entry.get("hip", 0), entry.get("model", ""))
+
+        if not star.name or not star.name.isascii() or len(star.name) > name_length:
+            problems.append(f"decisions/stars.toml: name {star.name!r} is empty, not ascii or longer than "
+                            f"{name_length}")
+
+        if star.name in names:
+            problems.append(f"decisions/stars.toml: {star.name} is given twice")
+
+        if not isinstance(star.hip, int) or star.hip < 1:
+            problems.append(f"decisions/stars.toml: {star.name} has no Hipparcos number")
+
+        names.add(star.name)
+        stars.append(star)
+
+    if len(stars) > limit:
+        problems.append(f"decisions/stars.toml: {len(stars)} stars, the files hold at most {limit}")
+
+    return tuple(stars)
+
+
+def load_generation(root, formats, sources, problems):
+    data = read_toml(os.path.join(root, "decisions", "generation.toml"), problems)
+    positions = formats.get("star_positions")
+    ephemeris = formats.get("solar_ephemeris")
+    years_limit = unsigned_limit(positions.header if positions else None, "num_years") or 255
+    days_limit = unsigned_limit(ephemeris.header if ephemeris else None, "num_days") or 65535
+    kernel = data.get("kernel", "")
+    data_sets = []
+
+    if kernel not in sources:
+        problems.append(f"decisions/generation.toml: kernel {kernel!r} is not a source in sources.toml")
+
+    for entry in data.get("set", []):
+        planets = entry.get("planets", {})
+        stars = entry.get("stars", {})
+        data_set = DataSet(entry.get("name", ""), str(planets.get("from", "")), planets.get("years", 0),
+                           stars.get("from_year", 0), stars.get("years", 0))
+
+        if not SNAKE.match(data_set.name):
+            problems.append(f"decisions/generation.toml: set name {data_set.name!r} is not snake_case")
+
+        if not re.match(r"^\d{4}-01-01$", data_set.planets_start):
+            problems.append(f"decisions/generation.toml: set {data_set.name}: planets start {data_set.planets_start!r}"
+                            f" is not a 1 January")
+
+        if not 1 <= data_set.planets_years or data_set.planets_years * 366 > days_limit:
+            problems.append(f"decisions/generation.toml: set {data_set.name}: {data_set.planets_years} years of "
+                            f"planets do not fit the day count (at most {days_limit} days)")
+
+        if not 1 <= data_set.stars_years <= years_limit:
+            problems.append(f"decisions/generation.toml: set {data_set.name}: {data_set.stars_years} years of stars "
+                            f"do not fit the year count (at most {years_limit})")
+
+        data_sets.append(data_set)
+
+    return tuple(data_sets), kernel
+
+
+def load_sources(root, problems):
+    data = read_toml(os.path.join(root, "sources.toml"), problems)
+    sources = {}
+
+    for key, entry in data.items():
+        source = Source(key, entry.get("file", ""), entry.get("url", ""), entry.get("size", 0),
+                        entry.get("sha256", "").lower())
+
+        if not source.file or not source.url:
+            problems.append(f"sources.toml: {key} has no file or no url")
+
+        if not re.match(r"^[0-9a-f]{64}$", source.sha256):
+            problems.append(f"sources.toml: {key} has no SHA-256 of 64 hex digits")
+
+        sources[key] = source
+
+    return sources
+
+
+# ************** All
+
+def revision_of(root):
+    """The commit the definitions are at, for the generated files' heading; "" when not a git checkout."""
+    head = os.path.join(root, ".git")
+
+    # A submodule's .git is a file naming the real folder
+    if os.path.isfile(head):
+        with open(head, encoding="utf-8") as f:
+            line = f.read().strip()
+        head = os.path.normpath(os.path.join(root, line[len("gitdir:"):].strip()))
+
+    head_file = os.path.join(head, "HEAD")
+
+    if not os.path.isfile(head_file):
+        return ""
+
+    with open(head_file, encoding="utf-8") as f:
+        ref = f.read().strip()
+
+    if not ref.startswith("ref:"):
+        return ref[:12]
+
+    ref_file = os.path.join(head, ref[4:].strip())
+
+    if os.path.isfile(ref_file):
+        with open(ref_file, encoding="utf-8") as f:
+            return f.read().strip()[:12]
+
+    packed = os.path.join(head, "packed-refs")
+
+    if os.path.isfile(packed):
+        with open(packed, encoding="utf-8") as f:
+            for line in f:
+                if line.strip().endswith(ref[4:].strip()):
+                    return line.split()[0][:12]
+
+    return ""
+
+
+def load(root=ROOT):
+    problems = []
+    file_types, retired = load_file_types(root, problems)
+    formats = load_formats(root, file_types, problems)
+    sources = load_sources(root, problems)
+    bodies = load_bodies(root, formats, problems)
+    stars = load_stars(root, formats, problems)
+    data_sets, kernel = load_generation(root, formats, sources, problems)
+
+    if problems:
+        raise DefinitionError(problems)
+
+    return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources,
+                       revision_of(root))
+
+
+if __name__ == "__main__":
+    loaded = load()
+    print(f"NaviFication at {loaded.revision or 'no commit'}: {len(loaded.file_types)} file types "
+          f"({len(loaded.retired)} retired), {len(loaded.formats)} formats, {len(loaded.bodies)} bodies, "
+          f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources")
+
+    for loaded_format in loaded.formats.values():
+        print(f"  {loaded_format.name}: type {loaded_format.file_type.id}, header {loaded_format.header.size} bytes, "
+              f"record {loaded_format.record.size} bytes, index {loaded_format.index.text}")

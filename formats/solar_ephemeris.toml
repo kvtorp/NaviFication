@@ -1,0 +1,22 @@
+# Chebyshev series of the solar system bodies' positions: one record per body per day, each day fitted on its own.
+# Records run body by body, each body's days in order. The day offset counts from the header's start.
+
+file_type = "SOLAR_EPHEMERIS"
+
+[constants]
+coefficients = 8                                        # per axis: degree 7
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "julian_start", type = "u32" },            # Julian day number of the first day
+    { name = "num_days", type = "u16" },
+]
+
+[record]
+fields = [
+    { name = "body_index", type = "u8", key = true },
+    { name = "day_offset", type = "u16", key = true },
+    { name = "coefficient", type = "f32[3][coefficients]" },   # x, y, z; order 0 first
+]
+index = "body_index * header.num_days + day_offset"

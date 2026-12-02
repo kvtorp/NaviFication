@@ -1,0 +1,23 @@
+# The direction of each star from the solar system barycentre, once a year at noon UTC on 1 January, and its distance.
+# The device interpolates between years. Records run star by star, each star's years in order.
+
+file_type = "STAR_POSITIONS"
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_stars", type = "u8" },
+    { name = "start_year", type = "u32" },
+    { name = "num_years", type = "u8" },
+]
+
+[record]
+fields = [
+    { name = "star_index", type = "u8", key = true },
+    { name = "year_index", type = "u8", key = true },
+    { name = "x", type = "f32" },                       # unit vector, barycentric frame
+    { name = "y", type = "f32" },
+    { name = "z", type = "f32" },
+    { name = "distance", type = "f32", unit = "km" },
+]
+index = "star_index * header.num_years + year_index"

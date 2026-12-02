@@ -1,0 +1,19 @@
+# The solar system bodies in the ephemeris, by their device number (decisions/bodies.toml), with their names and
+# whether the navigator can choose them. A body not in use (the Earth-Moon barycentre, the Earth) still has its
+# record: the ephemeris holds it for the calculations.
+
+file_type = "SOLAR_CATALOGUE"
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_objects", type = "u8" },
+]
+
+[record]
+fields = [
+    { name = "body_index", type = "u8", key = true },
+    { name = "used", type = "u8" },
+    { name = "name", type = "ascii[16]" },
+]
+index = "body_index"

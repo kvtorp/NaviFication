@@ -1,0 +1,18 @@
+# What the pipeline makes: the kernel it reads, and the data sets it writes. A data set is a complete group of card
+# files in the same formats, differing only in the span it covers. The Chebyshev degree is in
+# formats/solar_ephemeris.toml (its coefficients), as it shapes the file.
+
+kernel = "de440"                            # key in sources.toml
+
+# The copies held in flash, for a failed SD card. The span is what the flash partition holds (partitions.csv): the
+# planets take about 295 KB a year. These are the spans of the card files of 2026-12-02.
+[[set]]
+name = "flash"
+planets = { from = "2026-01-01", years = 10 }
+stars = { from_year = 2000, years = 100 }
+
+# The SD card's set, over a longer span: not yet decided.
+# [[set]]
+# name = "sd"
+# planets = { from = "....-01-01", years = .. }
+# stars = { from_year = 2000, years = 100 }
