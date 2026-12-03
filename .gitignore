@@ -1,2 +1,5 @@
 # Python byte code
 __pycache__/
+
+# The virtual environment of the PyCharm project
+.venv/
