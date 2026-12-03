@@ -1,0 +1,17 @@
+# The source data the pipeline and the test references are made from. The files are large, so they are not in git:
+# navification.fetch downloads each one into a local cache once, and refuses a file whose size or SHA-256 differs.
+# Which version of a source was used is therefore part of the definitions.
+#
+# The hashes are of the copies used for the card files of 2026-12-02.
+
+[de440]
+file = "de440.bsp"
+url = "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp"
+size = 119799808
+sha256 = "a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5"
+
+[hipparcos]
+file = "hip_main.dat"
+url = "https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat"
+size = 53316318
+sha256 = "58ceabb104d647160d9437ce6e513a02a036bb4ad9f8879a5a22fd52943616e0"

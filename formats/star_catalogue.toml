@@ -1,0 +1,17 @@
+# The names of the navigation stars, one record per star, in the order of decisions/stars.toml.
+# Star n is body 128 + n on the device.
+
+file_type = "STAR_CATALOGUE"
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_stars", type = "u8" },
+]
+
+[record]
+fields = [
+    { name = "star_index", type = "u8", key = true },
+    { name = "star_name", type = "ascii[16]" },
+]
+index = "star_index"

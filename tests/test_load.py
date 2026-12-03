@@ -1,0 +1,132 @@
+"""
+The loader against the real definitions, and against broken copies of them: every rule must refuse what it is there
+to refuse. Run from the repository root: python -m unittest
+"""
+
+import os
+import shutil
+import tempfile
+import unittest
+
+from navification.load import ROOT, DefinitionError, load
+
+
+class RealDefinitions(unittest.TestCase):
+
+    def setUp(self):
+        self.definitions = load()
+
+    def test_sizes_as_on_the_device(self):
+        # The sizes NaviPuter's record classes have used since before the definitions: header and record, checksum
+        # included
+        sizes = {name: (f.header.size, f.record.size) for name, f in self.definitions.formats.items()}
+        self.assertEqual(sizes, {
+            "star_catalogue": (4, 19),
+            "star_positions": (9, 20),
+            "solar_catalogue": (4, 20),
+            "solar_ephemeris": (9, 101),
+        })
+
+    def test_coefficients_are_three_axes_of_eight(self):
+        coefficient = self.definitions.formats["solar_ephemeris"].record.field("coefficient")
+        self.assertEqual((coefficient.offset, coefficient.dimensions, coefficient.size), (3, (3, 8), 96))
+
+    def test_registry(self):
+        ids = {t.name: t.id for t in self.definitions.file_types}
+        self.assertEqual(ids["STAR_CATALOGUE"], 2)
+        self.assertEqual(ids["INDEX"], 101)
+        self.assertEqual([r.id for r in self.definitions.retired], [14, 100])
+
+    def test_decisions(self):
+        self.assertEqual(len(self.definitions.stars), 59)
+        self.assertEqual(self.definitions.stars[-1].name, "Albireo")
+        self.assertEqual([b.name for b in self.definitions.bodies if b.used],
+                         ["Sun", "Venus", "Moon", "Mars", "Jupiter", "Saturn"])
+
+
+class BrokenDefinitions(unittest.TestCase):
+    """A copy of the definitions with one thing broken: loading it must fail, naming the problem."""
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.root = os.path.join(self.folder, "definitions")
+        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__", "tests"))
+
+    def tearDown(self):
+        shutil.rmtree(self.folder)
+
+    def replace(self, relative, old, new):
+        path = os.path.join(self.root, relative)
+
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+
+        self.assertIn(old, text, f"the test's text is not in {relative}")
+
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text.replace(old, new, 1))
+
+    def assert_refused(self, words):
+        with self.assertRaises(DefinitionError) as caught:
+            load(self.root)
+
+        self.assertTrue(any(words in p for p in caught.exception.problems),
+                        f"no problem mentions {words!r}: {caught.exception.problems}")
+
+    def test_id_zero(self):
+        self.replace("file_types.toml", "id = 1\n", "id = 0\n")
+        self.assert_refused("0 is never assigned")
+
+    def test_retired_id_reused(self):
+        self.replace("file_types.toml", "id = 101\n", "id = 100\n")
+        self.assert_refused("given twice")
+
+    def test_retired_id_with_a_name(self):
+        self.replace("file_types.toml", 'id = 14\nretired', 'id = 14\nname = "AGAIN"\nretired')
+        self.assert_refused("can never be assigned again")
+
+    def test_pipeline_file_without_format(self):
+        self.replace("file_types.toml", 'format = "star_catalogue"\n', "")
+        self.assert_refused("names no format")
+
+    def test_key_field_left_out_of_the_index(self):
+        self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
+                     "star_index * header.num_years")
+        self.assert_refused("key field year_index is not used")
+
+    def test_index_from_a_field_that_is_not_a_key(self):
+        self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
+                     "star_index * header.num_years + year_index + distance")
+        self.assert_refused("not an unsigned integer")
+
+    def test_record_without_key(self):
+        self.replace("formats/star_catalogue.toml", ', key = true', '')
+        self.assert_refused("no key field")
+
+    def test_header_without_file_type_first(self):
+        self.replace("formats/star_catalogue.toml", '{ name = "file_type", type = "u8" },\n', "")
+        self.assert_refused("does not start with file_type")
+
+    def test_unknown_type(self):
+        self.replace("formats/star_positions.toml", '{ name = "x", type = "f32" }', '{ name = "x", type = "f16" }')
+        self.assert_refused("is unknown")
+
+    def test_star_name_too_long(self):
+        self.replace("decisions/stars.toml", 'name = "Albireo"', 'name = "Albireo the Beautiful"')
+        self.assert_refused("longer than 16")
+
+    def test_star_twice(self):
+        self.replace("decisions/stars.toml", 'name = "Albireo"', 'name = "Vega"')
+        self.assert_refused("Vega is given twice")
+
+    def test_body_numbers_with_a_gap(self):
+        self.replace("decisions/bodies.toml", "number = 7\n", "number = 8\n")
+        self.assert_refused("do not run 0, 1, 2")
+
+    def test_too_many_years_of_stars(self):
+        self.replace("decisions/generation.toml", "years = 100", "years = 300")
+        self.assert_refused("do not fit the year count")
+
+
+if __name__ == "__main__":
+    unittest.main()

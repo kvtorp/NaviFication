@@ -1,0 +1,63 @@
+# The solar system bodies in the ephemeris, by their number on the device. The numbers run 0, 1, 2 ... in order: the
+# solar catalogue and the ephemeris records are indexed by them. From 128 on, the numbers are stars.
+#
+# used: whether the navigator can choose the body. The Earth-Moon barycentre and the Earth are in the ephemeris for
+#   the calculations only.
+# target, center: the NAIF ids of the segment the body's position comes from, in the JPL kernel. Venus, Mars, Jupiter
+#   and Saturn are their system barycentres; for Jupiter and Saturn that differs from the planet by under 0.1".
+
+[[body]]
+number = 0
+name = "Sun"
+used = true
+target = 10
+center = 0
+
+[[body]]
+number = 1
+name = "Venus"
+used = true
+target = 2
+center = 0
+
+[[body]]
+number = 2
+name = "BEAM"
+used = false
+target = 3
+center = 0
+
+[[body]]
+number = 3
+name = "Earth"
+used = false
+target = 399
+center = 3
+
+[[body]]
+number = 4
+name = "Moon"
+used = true
+target = 301
+center = 3
+
+[[body]]
+number = 5
+name = "Mars"
+used = true
+target = 4
+center = 0
+
+[[body]]
+number = 6
+name = "Jupiter"
+used = true
+target = 5
+center = 0
+
+[[body]]
+number = 7
+name = "Saturn"
+used = true
+target = 6
+center = 0

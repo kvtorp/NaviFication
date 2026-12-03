@@ -1,0 +1,55 @@
+# NaviFication
+
+The single source of truth for the files and decisions shared by
+[NaviPuter](https://github.com/kvtorp/NaviPuter), a celestial navigation computer, and the Ephemeris pipeline that
+makes its data files. NaviFication is navi + specification, in the family of NaviPuter (navi + computer).
+
+Nothing here is code that runs on the device or makes data. It is what both projects agree on, written down once:
+
+| Path | What |
+|---|---|
+| `file_types.toml` | the registry of file type ids, the first byte of every file header: every file, shared or device-only, and the retired ids that can never be reused |
+| `formats/` | the layout of each shared file: header and record fields, key fields, and the index rule that places a record in its file |
+| `decisions/` | what the files hold: the solar system bodies and their numbers, the stars and their order, the data sets and their spans |
+| `sources.toml` | the source data (the JPL kernel, Hipparcos) by URL, size and SHA-256 |
+| `navification/load.py` | the one reading of all of the above, with offsets, sizes and every rule checked |
+| `navification/fetch.py` | the source cache: downloads each source once, and uses it only if its hash matches |
+
+Each project generates its own code from the loader's output: NaviPuter its C++ record classes, the pipeline its
+Python writers and readers. A field that is removed or renamed here breaks the build of the code that uses it, in both
+projects, so they cannot drift apart.
+
+## Use
+
+Both projects carry NaviFication as a git submodule. Clone them with it:
+
+    git clone --recurse-submodules https://github.com/kvtorp/NaviPuter.git
+
+or, in a clone made without it:
+
+    git submodule update --init
+
+The loader needs nothing but Python 3.11 or later:
+
+    python -m navification.load        # loads and checks everything, and prints a summary
+    python -m unittest                 # the rules, against the definitions and against broken copies of them
+    python -m navification.fetch       # fills the source cache
+
+## The rules
+
+- File type ids are 1 to 255. 0 is never assigned, so a blank header never passes as a known file. A layout that
+  changes takes a new id; the old one is retired, with its reason, and never assigned again.
+- Every header starts with its file type, one byte. Every header and record ends with a two-byte UBX checksum, which
+  is implied, not declared.
+- Every record carries its own position: its key fields, with the header's fields, give its index in the file. The
+  checksum then covers its position too, so a sound record in the wrong place is caught.
+- Everything is little-endian. Offsets are computed, never written by hand.
+
+## Types
+
+| Type | Bytes |
+|---|---|
+| `u8` `u16` `u24` `u32`, `i8` `i16` `i32` | 1 2 3 4, 1 2 4 |
+| `f32` `f64` | 4 8 |
+| `ascii[n]` | n, NUL-padded |
+| `T[a]`, `T[a][b]` | arrays; a size is a number or a constant of the format |

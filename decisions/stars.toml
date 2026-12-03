@@ -1,0 +1,243 @@
+# The navigation stars, in their order on the device: star n is body 128 + n, and record n of the star catalogue and
+# the star positions. A new star goes at the end, so the numbers of the others stay.
+#
+# hip: the star's number in the Hipparcos catalogue (sources.toml, hipparcos).
+# model: how the star moves, when the catalogue's straight line is not good enough. alpha_centauri: Rigil Kentaurus
+#   follows its orbit around the alpha Centauri A-B barycentre (Kervella et al. 2016).
+
+[[star]]
+name = "Acamar"
+hip = 13847
+
+[[star]]
+name = "Achernar"
+hip = 7588
+
+[[star]]
+name = "Acrux"
+hip = 60718
+
+[[star]]
+name = "Adhara"
+hip = 33579
+
+[[star]]
+name = "Aldebaran"
+hip = 21421
+
+[[star]]
+name = "Alioth"
+hip = 62956
+
+[[star]]
+name = "Alkaid"
+hip = 67301
+
+[[star]]
+name = "Alnair"
+hip = 109268
+
+[[star]]
+name = "Alnilam"
+hip = 26311
+
+[[star]]
+name = "Alphard"
+hip = 46390
+
+[[star]]
+name = "Alphecca"
+hip = 76267
+
+[[star]]
+name = "Alpheratz"
+hip = 677
+
+[[star]]
+name = "Altair"
+hip = 97649
+
+[[star]]
+name = "Ankaa"
+hip = 2081
+
+[[star]]
+name = "Antares"
+hip = 80763
+
+[[star]]
+name = "Arcturus"
+hip = 69673
+
+[[star]]
+name = "Atria"
+hip = 82273
+
+[[star]]
+name = "Avior"
+hip = 41037
+
+[[star]]
+name = "Bellatrix"
+hip = 25336
+
+[[star]]
+name = "Betelgeuse"
+hip = 27989
+
+[[star]]
+name = "Canopus"
+hip = 30438
+
+[[star]]
+name = "Capella"
+hip = 24608
+
+[[star]]
+name = "Castor"
+hip = 36850
+
+[[star]]
+name = "Deneb"
+hip = 102098
+
+[[star]]
+name = "Denebola"
+hip = 57632
+
+[[star]]
+name = "Diphda"
+hip = 3419
+
+[[star]]
+name = "Dubhe"
+hip = 54061
+
+[[star]]
+name = "Elnath"
+hip = 25428
+
+[[star]]
+name = "Eltanin"
+hip = 87833
+
+[[star]]
+name = "Enif"
+hip = 107315
+
+[[star]]
+name = "Fomalhaut"
+hip = 113368
+
+[[star]]
+name = "Gacrux"
+hip = 61084
+
+[[star]]
+name = "Gienah"
+hip = 59803
+
+[[star]]
+name = "Hadar"
+hip = 68702
+
+[[star]]
+name = "Hamal"
+hip = 9884
+
+[[star]]
+name = "Kaus Australis"
+hip = 90185
+
+[[star]]
+name = "Kochab"
+hip = 72607
+
+[[star]]
+name = "Markab"
+hip = 113963
+
+[[star]]
+name = "Menkar"
+hip = 14135
+
+[[star]]
+name = "Menkent"
+hip = 68933
+
+[[star]]
+name = "Miaplacidus"
+hip = 45238
+
+[[star]]
+name = "Mirfak"
+hip = 15863
+
+[[star]]
+name = "Nunki"
+hip = 92855
+
+[[star]]
+name = "Peacock"
+hip = 100751
+
+[[star]]
+name = "Polaris"
+hip = 11767
+
+[[star]]
+name = "Pollux"
+hip = 37826
+
+[[star]]
+name = "Procyon"
+hip = 37279
+
+[[star]]
+name = "Rasalhague"
+hip = 86032
+
+[[star]]
+name = "Regulus"
+hip = 49669
+
+[[star]]
+name = "Rigel"
+hip = 24436
+
+[[star]]
+name = "Rigil Kentaurus"
+hip = 71683
+model = "alpha_centauri"
+
+[[star]]
+name = "Sabik"
+hip = 84012
+
+[[star]]
+name = "Schedar"
+hip = 3179
+
+[[star]]
+name = "Sirius"
+hip = 32349
+
+[[star]]
+name = "Spica"
+hip = 65474
+
+[[star]]
+name = "Suhail"
+hip = 44816
+
+[[star]]
+name = "Vega"
+hip = 91262
+
+[[star]]
+name = "Zubenelgenubi"
+hip = 72622
+
+[[star]]
+name = "Albireo"
+hip = 95947
