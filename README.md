@@ -1,7 +1,7 @@
 # NaviFication
 
 The single source of truth for the files and decisions shared by
-[NaviPuter](https://github.com/kvtorp/NaviPuter), a celestial navigation computer, and the Ephemeris pipeline that
+[NaviPuter](https://github.com/kvtorp/NaviPuter), a celestial navigation computer, and the NaviMeris pipeline that
 makes its data files. NaviFication is navi + specification, in the family of NaviPuter (navi + computer).
 
 Nothing here is code that runs on the device or makes data. It is what both projects agree on, written down once:
