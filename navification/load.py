@@ -25,6 +25,14 @@ CHECKSUM_SIZE = 2
 SCALAR_SIZES = {"u8": 1, "u16": 2, "u24": 3, "u32": 4, "i8": 1, "i16": 2, "i32": 4, "f32": 4, "f64": 8}
 UNSIGNED = ("u8", "u16", "u24", "u32")
 
+# The body numbers of the device (NaviPuter's stars_types.h): the solar system bodies below FIRST_STAR, star n as
+# FIRST_STAR + n, and NO_BODY for none. So at most NO_BODY - FIRST_STAR stars, 127
+FIRST_STAR = 128
+NO_BODY = 255
+
+# The models a star can name, navification/models/<model>.py
+MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
+
 MADE_BY = ("pipeline", "device")
 FILE_TYPE_FIELD = "file_type"
 
@@ -414,9 +422,9 @@ def load_bodies(root, formats, problems):
         body = Body(entry.get("number", -1), entry.get("name", ""), bool(entry.get("used", False)),
                     entry.get("target", -1), entry.get("center", -1))
 
-        if not 0 <= body.number < 128:
-            problems.append(f"decisions/bodies.toml: {body.name}: number {body.number} is not 0 to 127 (from 128 "
-                            f"the numbers are stars)")
+        if not 0 <= body.number < FIRST_STAR:
+            problems.append(f"decisions/bodies.toml: {body.name}: number {body.number} is not 0 to "
+                            f"{FIRST_STAR - 1} (from {FIRST_STAR} the numbers are stars)")
 
         if not body.name or len(body.name.encode("ascii", "replace")) > name_length:
             problems.append(f"decisions/bodies.toml: name {body.name!r} is empty or longer than {name_length}")
@@ -454,11 +462,18 @@ def load_stars(root, formats, problems):
         if not isinstance(star.hip, int) or star.hip < 1:
             problems.append(f"decisions/stars.toml: {star.name} has no Hipparcos number")
 
+        if star.model and not (SNAKE.match(star.model) and os.path.isfile(os.path.join(MODELS, star.model + ".py"))):
+            problems.append(f"decisions/stars.toml: {star.name}: no model {star.model!r} in navification/models")
+
         names.add(star.name)
         stars.append(star)
 
     if len(stars) > limit:
         problems.append(f"decisions/stars.toml: {len(stars)} stars, the files hold at most {limit}")
+
+    if len(stars) > NO_BODY - FIRST_STAR:
+        problems.append(f"decisions/stars.toml: {len(stars)} stars, the device numbers star n as {FIRST_STAR} + n "
+                        f"and {NO_BODY} is no body: at most {NO_BODY - FIRST_STAR}")
 
     return tuple(stars)
 

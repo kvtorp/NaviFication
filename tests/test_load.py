@@ -123,6 +123,22 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("decisions/bodies.toml", "number = 7\n", "number = 8\n")
         self.assert_refused("do not run 0, 1, 2")
 
+    def add_stars(self, count):
+        with open(os.path.join(self.root, "decisions", "stars.toml"), "a", encoding="utf-8") as f:
+            f.writelines(f'\n[[star]]\nname = "Extra {n}"\nhip = {100000 + n}\n' for n in range(count))
+
+    def test_127_stars_fit_the_body_numbers(self):
+        self.add_stars(127 - len(load(self.root).stars))
+        self.assertEqual(len(load(self.root).stars), 127)
+
+    def test_128_stars_do_not(self):
+        self.add_stars(128 - len(load(self.root).stars))
+        self.assert_refused("at most 127")
+
+    def test_unknown_model(self):
+        self.replace("decisions/stars.toml", 'model = "alpha_centauri"', 'model = "beta_centauri"')
+        self.assert_refused("no model 'beta_centauri'")
+
     def test_too_many_years_of_stars(self):
         self.replace("decisions/generation.toml", "years = 100", "years = 300")
         self.assert_refused("do not fit the year count")

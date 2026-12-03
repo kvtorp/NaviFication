@@ -1,9 +1,10 @@
 # The navigation stars, in their order on the device: star n is body 128 + n, and record n of the star catalogue and
-# the star positions. A new star goes at the end, so the numbers of the others stay.
+# the star positions. A new star goes at the end, so the numbers of the others stay. Body 255 is no body, so there is
+# room for 127 navigation stars; stars for identification only, asterisms and the like, would be files of their own.
 #
 # hip: the star's number in the Hipparcos catalogue (sources.toml, hipparcos).
-# model: how the star moves, when the catalogue's straight line is not good enough. alpha_centauri: Rigil Kentaurus
-#   follows its orbit around the alpha Centauri A-B barycentre (Kervella et al. 2016).
+# model: how the star moves, when the catalogue's straight line is not good enough: a module of navification/models.
+#   alpha_centauri: Rigil Kentaurus follows its orbit around the alpha Centauri A-B barycentre (Kervella et al. 2016).
 
 [[star]]
 name = "Acamar"

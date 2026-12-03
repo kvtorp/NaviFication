@@ -11,8 +11,8 @@ name = "flash"
 planets = { from = "2026-01-01", years = 10 }
 stars = { from_year = 2000, years = 100 }
 
-# The SD card's set, over a longer span: not yet decided.
-# [[set]]
-# name = "sd"
-# planets = { from = "....-01-01", years = .. }
-# stars = { from_year = 2000, years = 100 }
+# The SD card's set, over a century: the planets take about 29.5 MB.
+[[set]]
+name = "sd"
+planets = { from = "2026-01-01", years = 100 }
+stars = { from_year = 2000, years = 100 }

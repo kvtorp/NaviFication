@@ -4,7 +4,7 @@ The single source of truth for the files and decisions shared by
 [NaviPuter](https://github.com/kvtorp/NaviPuter), a celestial navigation computer, and the NaviMeris pipeline that
 makes its data files. NaviFication is navi + specification, in the family of NaviPuter (navi + computer).
 
-Nothing here is code that runs on the device or makes data. It is what both projects agree on, written down once:
+Nothing here runs on the device. It is what both projects agree on, written down once:
 
 | Path | What |
 |---|---|
@@ -14,6 +14,7 @@ Nothing here is code that runs on the device or makes data. It is what both proj
 | `sources.toml` | the source data (the JPL kernel, Hipparcos) by URL, size and SHA-256 |
 | `navification/load.py` | the one reading of all of the above, with offsets, sizes and every rule checked |
 | `navification/fetch.py` | the source cache: downloads each source once, and uses it only if its hash matches |
+| `navification/models/` | the astronomy models a decision can name, such as the orbit of alpha Centauri A: used by the pipeline for the card files, and by NaviPuter for its test references, so the two agree |
 
 Each project generates its own code from the loader's output: NaviPuter its C++ record classes, the pipeline its
 Python writers and readers. A field that is removed or renamed here breaks the build of the code that uses it, in both
@@ -34,6 +35,7 @@ The loader needs nothing but Python 3.11 or later:
     python -m navification.load        # loads and checks everything, and prints a summary
     python -m unittest                 # the rules, against the definitions and against broken copies of them
     python -m navification.fetch       # fills the source cache
+    python -m navification.models.alpha_centauri    # the model of alpha Centauri A, against measured positions
 
 ## The rules
 
