@@ -55,3 +55,10 @@ The loader needs nothing but Python 3.11 or later:
 | `f32` `f64` | 4 8 |
 | `ascii[n]` | n, NUL-padded |
 | `T[a]`, `T[a][b]` | arrays; a size is a number or a constant of the format |
+
+## Licence
+
+MIT, in `LICENSE`: the definitions and the code alike.
+
+Written with Claude, Anthropic's AI model. The author set the direction, the decisions and the principles, and
+reviewed the work; much of the code was written by Claude.
