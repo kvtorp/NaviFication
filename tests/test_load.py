@@ -139,6 +139,14 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("decisions/stars.toml", 'model = "alpha_centauri"', 'model = "beta_centauri"')
         self.assert_refused("no model 'beta_centauri'")
 
+    def test_no_copies(self):
+        self.replace("decisions/generation.toml", "copies = 3\n", "copies = 0\n")
+        self.assert_refused("copies 0 is not 1 to 9")
+
+    def test_copies_left_out(self):
+        self.replace("decisions/generation.toml", "copies = 3\n", "")
+        self.assert_refused("copies 0 is not 1 to 9")
+
     def test_too_many_years_of_stars(self):
         self.replace("decisions/generation.toml", "years = 100", "years = 300")
         self.assert_refused("do not fit the year count")

@@ -1,6 +1,10 @@
 # What the pipeline makes: the kernel it reads, and the data sets it writes. A data set is a complete group of card
 # files in the same formats, differing only in the span it covers. The Chebyshev degree is in
 # formats/solar_ephemeris.toml (its coefficients), as it shapes the file.
+#
+# copies: how many identical copies of the set are made, each in a folder of its own, numbered from 1 (the device's
+#   file hardening, info/file-hardening.md in NaviPuter). The copies on one card protect against bad sectors and
+#   fading; only a copy on another medium protects against losing the card.
 
 kernel = "de440"                            # key in sources.toml
 
@@ -8,11 +12,13 @@ kernel = "de440"                            # key in sources.toml
 # planets take about 295 KB a year. These are the spans of the card files of 2026-12-02.
 [[set]]
 name = "flash"
+copies = 1                                  # flash holds one copy only
 planets = { from = "2026-01-01", years = 10 }
 stars = { from_year = 2000, years = 100 }
 
 # The SD card's set, over a century: the planets take about 29.5 MB.
 [[set]]
 name = "sd"
+copies = 3
 planets = { from = "2026-01-01", years = 100 }
 stars = { from_year = 2000, years = 100 }

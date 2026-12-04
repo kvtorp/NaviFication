@@ -30,6 +30,9 @@ UNSIGNED = ("u8", "u16", "u24", "u32")
 FIRST_STAR = 128
 NO_BODY = 255
 
+# The copies of a data set are in folders 1 to MOST_COPIES: one digit
+MOST_COPIES = 9
+
 # The models a star can name, navification/models/<model>.py
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
@@ -141,6 +144,7 @@ class DataSet:
     planets_years: int
     stars_start_year: int
     stars_years: int
+    copies: int             # how many identical copies of the set are made, each in a numbered folder
 
 
 @dataclass(frozen=True)
@@ -494,7 +498,11 @@ def load_generation(root, formats, sources, problems):
         planets = entry.get("planets", {})
         stars = entry.get("stars", {})
         data_set = DataSet(entry.get("name", ""), str(planets.get("from", "")), planets.get("years", 0),
-                           stars.get("from_year", 0), stars.get("years", 0))
+                           stars.get("from_year", 0), stars.get("years", 0), entry.get("copies", 0))
+
+        if not isinstance(data_set.copies, int) or not 1 <= data_set.copies <= MOST_COPIES:
+            problems.append(f"decisions/generation.toml: set {data_set.name}: copies {data_set.copies!r} is not 1 to "
+                            f"{MOST_COPIES}")
 
         if not SNAKE.match(data_set.name):
             problems.append(f"decisions/generation.toml: set name {data_set.name!r} is not snake_case")
