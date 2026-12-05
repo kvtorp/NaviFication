@@ -38,27 +38,19 @@ format = "solar_catalogue"
 
 [[type]]
 id = 10
-name = "PERSISTENCE"
-file = "persist.bin"
-made_by = "device"
+retired = "persist.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 20"
 
 [[type]]
 id = 11
-name = "OBSERVATIONS"
-file = "observations.bin"
-made_by = "device"
+retired = "observations.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 21"
 
 [[type]]
 id = 12
-name = "INTERCEPTS"
-file = "intercepts.bin"
-made_by = "device"
+retired = "intercepts.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 22"
 
 [[type]]
 id = 13
-name = "FIXES"
-file = "fixes.bin"
-made_by = "device"
+retired = "fixes.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 23"
 
 [[type]]
 id = 14
@@ -66,18 +58,66 @@ retired = "results.bin before the run of a running fix was kept; superseded by 1
 
 [[type]]
 id = 15
+retired = "result-observations.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 25"
+
+[[type]]
+id = 16
+retired = "result-intercepts.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 26"
+
+[[type]]
+id = 17
+retired = "results.bin before its header carried the write mark (device and boot of the last write, NaviPuter info/file-hardening.md); superseded by 27"
+
+[[type]]
+id = 18
+name = "SYSTEM"
+file = "system.bin"
+made_by = "device"
+
+[[type]]
+id = 19
+name = "COPY_HEALTH"
+file = "health.bin"
+made_by = "device"
+
+[[type]]
+id = 20
+name = "PERSISTENCE"
+file = "persist.bin"
+made_by = "device"
+
+[[type]]
+id = 21
+name = "OBSERVATIONS"
+file = "observations.bin"
+made_by = "device"
+
+[[type]]
+id = 22
+name = "INTERCEPTS"
+file = "intercepts.bin"
+made_by = "device"
+
+[[type]]
+id = 23
+name = "FIXES"
+file = "fixes.bin"
+made_by = "device"
+
+[[type]]
+id = 25
 name = "RESULT_OBSERVATIONS"
 file = "result-observations.bin"
 made_by = "device"
 
 [[type]]
-id = 16
+id = 26
 name = "RESULT_INTERCEPTS"
 file = "result-intercepts.bin"
 made_by = "device"
 
 [[type]]
-id = 17
+id = 27
 name = "RESULTS"
 file = "results.bin"
 made_by = "device"

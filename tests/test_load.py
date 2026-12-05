@@ -52,7 +52,9 @@ class RealDefinitions(unittest.TestCase):
         ids = {t.name: t.id for t in self.definitions.file_types}
         self.assertEqual(ids["STAR_CATALOGUE"], 2)
         self.assertEqual(ids["INDEX"], 101)
-        self.assertEqual([r.id for r in self.definitions.retired], [14, 100])
+        self.assertEqual(ids["SYSTEM"], 18)
+        self.assertEqual(ids["OBSERVATIONS"], 21)
+        self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 100])
 
     def test_decisions(self):
         self.assertEqual(len(self.definitions.stars), 59)
