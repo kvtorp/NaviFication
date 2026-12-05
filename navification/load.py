@@ -163,6 +163,13 @@ class DataSet:
 
 
 @dataclass(frozen=True)
+class Checks:
+    """How far the data of a set may stray, checked by the pipeline on every set it makes and by the device."""
+    series_accuracy: float      # the planet series' largest error, a part of the body's distance from its centre
+    star_smoothness: float      # arcseconds: the largest fourth difference of a star's yearly directions
+
+
+@dataclass(frozen=True)
 class Source:
     key: str
     file: str
@@ -182,6 +189,7 @@ class Definitions:
     data_sets: tuple
     kernel: str             # the source key of the planetary ephemeris
     sources: dict           # key to Source
+    checks: Checks
     revision: str = field(default="")
 
     def file_type(self, name):
@@ -563,7 +571,19 @@ def load_generation(root, formats, sources, problems):
 
         data_sets.append(data_set)
 
-    return tuple(data_sets), kernel
+    return tuple(data_sets), kernel, load_checks(data.get("checks", {}), problems)
+
+
+def load_checks(data, problems):
+    checks = Checks(data.get("series_accuracy", 0), data.get("star_smoothness", 0))
+
+    for name in ("series_accuracy", "star_smoothness"):
+        value = getattr(checks, name)
+
+        if not isinstance(value, float) or not value > 0:
+            problems.append(f"decisions/generation.toml: checks.{name} {value!r} is not a positive number with a point")
+
+    return checks
 
 
 def load_sources(root, problems):
@@ -632,12 +652,12 @@ def load(root=ROOT):
     sources = load_sources(root, problems)
     bodies = load_bodies(root, formats, problems)
     stars = load_stars(root, formats, problems)
-    data_sets, kernel = load_generation(root, formats, sources, problems)
+    data_sets, kernel, checks = load_generation(root, formats, sources, problems)
 
     if problems:
         raise DefinitionError(problems)
 
-    return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources,
+    return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources, checks,
                        revision_of(root))
 
 

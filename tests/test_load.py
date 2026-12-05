@@ -42,6 +42,9 @@ class RealDefinitions(unittest.TestCase):
             "solar_ephemeris": [("day_offset", ["num_days"])],
         })
 
+    def test_checks(self):
+        self.assertEqual((self.definitions.checks.series_accuracy, self.definitions.checks.star_smoothness), (1e-7, 0.3))
+
     def test_registry(self):
         ids = {t.name: t.id for t in self.definitions.file_types}
         self.assertEqual(ids["STAR_CATALOGUE"], 2)
@@ -120,6 +123,10 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
                      "star_index * header.num_years + year_index + 1")
         self.assert_refused("exactly one key field")
+
+    def test_check_without_a_value(self):
+        self.replace("decisions/generation.toml", "series_accuracy = 1e-7", "series_accuracy = 0.0")
+        self.assert_refused("checks.series_accuracy")
 
     def test_record_without_key(self):
         self.replace("formats/star_catalogue.toml", ', key = true', '')

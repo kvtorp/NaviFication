@@ -8,6 +8,20 @@
 
 kernel = "de440"                            # key in sources.toml
 
+# How far the data may stray: the pipeline checks every set it makes against these, and the device checks its copies.
+#
+# series_accuracy: the planet series must follow the kernel within this part of the body's distance from its centre,
+#   everywhere in every day. Both ends of a day are on the kernel within it, so where one day ends and the next begins
+#   the two series meet within twice it; a record of another day does not, as no body moves less than 5e-4 of its
+#   distance in a day (Saturn, on the sets of 2026-12-02).
+# star_smoothness: arcseconds. The fourth difference of five years of a star's direction cancels its slow curvature
+#   (alpha Centauri's orbit included), leaving the rounding of the unit vectors to float, 0.088" at most on the sets
+#   of 2026-12-02. A year out of place shows in it six times its error, so no more than 0.05" can hide in the middle
+#   of the span; at its first and last year, where the difference sees it only once, up to 0.3".
+[checks]
+series_accuracy = 1e-7
+star_smoothness = 0.3
+
 # The copies held in flash, for a failed SD card. The span is what the flash partition holds (partitions.csv): the
 # planets take about 295 KB a year. These are the spans of the card files of 2026-12-02.
 [[set]]
