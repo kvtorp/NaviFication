@@ -15,6 +15,7 @@ A definition that breaks a rule raises DefinitionError, listing every problem fo
 import os
 import re
 import tomllib
+from collections import Counter
 from dataclasses import dataclass, field
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,10 +90,24 @@ class Operand:
 
 
 @dataclass(frozen=True)
+class IndexBound:
+    """A key field that must stay below a product of header fields and numbers, such as day_offset < num_days."""
+    field: str
+    below: tuple            # of Operand, multiplied
+
+
+@dataclass(frozen=True)
 class IndexRule:
-    """Where a record sits in its file, from its key fields and the header's fields: a sum of products."""
+    """
+    Where a record sits in its file, from its key fields and the header's fields: a sum of products, one key field in
+    each, the slowest first, like the digits of a number. Every key field but the first must stay below the step of the
+    term before it, its bound. A record whose index is right but whose key fields are not within their bounds belongs
+    elsewhere: body 1, day 400 has the index of body 2, day 35 in a file of 365 days. With the bounds checked, a record
+    has one place only.
+    """
     text: str
     terms: tuple            # of tuples of Operand: the products that are summed
+    bounds: tuple = ()      # of IndexBound, the key fields of every term but the first
 
 
 @dataclass(frozen=True)
@@ -344,7 +359,34 @@ def parse_index(text, header, record, where, problems):
         if key not in used:
             problems.append(f"{where}: key field {key} is not used by the index rule")
 
-    return IndexRule(text, tuple(terms))
+    return IndexRule(text, tuple(terms), index_bounds(terms, where, problems))
+
+
+def index_bounds(terms, where, problems):
+    """The bound of each key field but the first: the step of the term before it, divided by its own step."""
+    keys = [[o for o in term if o.kind == "record"] for term in terms]
+
+    if any(len(k) != 1 for k in keys):
+        problems.append(f"{where}: each term of the index rule takes exactly one key field")
+        return ()
+
+    def step(term):
+        return Counter((o.kind, o.name, o.value) for o in term if o.kind != "record")
+
+    bounds = []
+
+    for n in range(1, len(terms)):
+        outer, inner = step(terms[n - 1]), step(terms[n])
+        below = outer - inner
+
+        if inner - outer or not below:
+            problems.append(f"{where}: in the index rule, the step of {keys[n][0].name} does not divide that of "
+                            f"{keys[n - 1][0].name}, so two records could share a place")
+            continue
+
+        bounds.append(IndexBound(keys[n][0].name, tuple(Operand(*k) for k in below.elements())))
+
+    return tuple(bounds)
 
 
 def load_format(root, name, file_types, problems):

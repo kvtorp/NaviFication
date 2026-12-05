@@ -45,6 +45,10 @@ The loader needs nothing but Python 3.11 or later:
   is implied, not declared.
 - Every record carries its own position: its key fields, with the header's fields, give its index in the file. The
   checksum then covers its position too, so a sound record in the wrong place is caught.
+- The index rule is a sum of products with one key field in each, the slowest first, like the digits of a number:
+  `body_index * header.num_days + day_offset`. Each key field after the first has a bound, the step of the term before
+  it divided by its own (`day_offset < num_days`), which the loader works out and the readers check. Without it, body
+  1, day 400 would pass for body 2, day 35 in a file of 365 days.
 - Everything is little-endian. Offsets are computed, never written by hand.
 
 ## Types

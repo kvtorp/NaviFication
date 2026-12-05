@@ -31,6 +31,17 @@ class RealDefinitions(unittest.TestCase):
         coefficient = self.definitions.formats["solar_ephemeris"].record.field("coefficient")
         self.assertEqual((coefficient.offset, coefficient.dimensions, coefficient.size), (3, (3, 8), 96))
 
+    def test_index_bounds(self):
+        # The key fields after the first stay below their bound, so a record has one place only
+        bounds = {name: [(b.field, [o.name for o in b.below]) for b in f.index.bounds]
+                  for name, f in self.definitions.formats.items()}
+        self.assertEqual(bounds, {
+            "star_catalogue": [],
+            "star_positions": [("year_index", ["num_years"])],
+            "solar_catalogue": [],
+            "solar_ephemeris": [("day_offset", ["num_days"])],
+        })
+
     def test_registry(self):
         ids = {t.name: t.id for t in self.definitions.file_types}
         self.assertEqual(ids["STAR_CATALOGUE"], 2)
@@ -98,6 +109,17 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
                      "star_index * header.num_years + year_index + distance")
         self.assert_refused("not an unsigned integer")
+
+    def test_index_terms_that_overlap(self):
+        # The step of year_index is not within that of star_index: two records could share a place
+        self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
+                     "star_index + year_index * header.num_years")
+        self.assert_refused("does not divide")
+
+    def test_index_term_without_a_key(self):
+        self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
+                     "star_index * header.num_years + year_index + 1")
+        self.assert_refused("exactly one key field")
 
     def test_record_without_key(self):
         self.replace("formats/star_catalogue.toml", ', key = true', '')
