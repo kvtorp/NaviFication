@@ -42,6 +42,9 @@ class RealDefinitions(unittest.TestCase):
             "solar_ephemeris": [("day_offset", ["num_days"])],
         })
 
+    def test_header_copies(self):
+        self.assertEqual({s.name: s.header_copies for s in self.definitions.data_sets}, {"flash": 1, "sd": 0})
+
     def test_checks(self):
         self.assertEqual((self.definitions.checks.series_accuracy, self.definitions.checks.star_smoothness), (1e-7, 0.3))
 
@@ -123,6 +126,10 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
                      "star_index * header.num_years + year_index + 1")
         self.assert_refused("exactly one key field")
+
+    def test_too_many_header_copies(self):
+        self.replace("decisions/generation.toml", "header_copies = 1 ", "header_copies = 10 ")
+        self.assert_refused("header_copies 10 is not 0 to 9")
 
     def test_check_without_a_value(self):
         self.replace("decisions/generation.toml", "series_accuracy = 1e-7", "series_accuracy = 0.0")

@@ -160,6 +160,7 @@ class DataSet:
     stars_start_year: int
     stars_years: int
     copies: int             # how many identical copies of the set are made, each in a numbered folder
+    header_copies: int = 0  # how many copies of only the headers, each in a numbered folder in headers/
 
 
 @dataclass(frozen=True)
@@ -548,11 +549,16 @@ def load_generation(root, formats, sources, problems):
         planets = entry.get("planets", {})
         stars = entry.get("stars", {})
         data_set = DataSet(entry.get("name", ""), str(planets.get("from", "")), planets.get("years", 0),
-                           stars.get("from_year", 0), stars.get("years", 0), entry.get("copies", 0))
+                           stars.get("from_year", 0), stars.get("years", 0), entry.get("copies", 0),
+                           entry.get("header_copies", 0))
 
         if not isinstance(data_set.copies, int) or not 1 <= data_set.copies <= MOST_COPIES:
             problems.append(f"decisions/generation.toml: set {data_set.name}: copies {data_set.copies!r} is not 1 to "
                             f"{MOST_COPIES}")
+
+        if not isinstance(data_set.header_copies, int) or not 0 <= data_set.header_copies <= MOST_COPIES:
+            problems.append(f"decisions/generation.toml: set {data_set.name}: header_copies "
+                            f"{data_set.header_copies!r} is not 0 to {MOST_COPIES}")
 
         if not SNAKE.match(data_set.name):
             problems.append(f"decisions/generation.toml: set name {data_set.name!r} is not snake_case")

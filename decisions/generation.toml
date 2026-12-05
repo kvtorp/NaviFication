@@ -5,6 +5,11 @@
 # copies: how many identical copies of the set are made, each in a folder of its own, numbered from 1 (the device's
 #   file hardening, info/file-hardening.md in NaviPuter). The copies on one card protect against bad sectors and
 #   fading; only a copy on another medium protects against losing the card.
+# header_copies: how many copies of the headers alone are made, each in headers/<n>/ under the set's folder, one
+#   file per card file holding its header only. A header holds what the records cannot give back, the span: a record
+#   counts its day or year from the start. Where a set has no other copy on its medium to take the header from, these
+#   are what a damaged header is taken from; a few bytes each. Derived files, such as the device's body index, have
+#   neither copies nor header copies: the device rebuilds them from what it carries.
 
 kernel = "de440"                            # key in sources.toml
 
@@ -27,6 +32,7 @@ star_smoothness = 0.3
 [[set]]
 name = "flash"
 copies = 1                                  # flash holds one copy only
+header_copies = 1                           # its headers, should the card be gone and a header damaged
 planets = { from = "2026-01-01", years = 10 }
 stars = { from_year = 2000, years = 100 }
 
