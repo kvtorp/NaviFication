@@ -27,18 +27,21 @@ kernel = "de440"                            # key in sources.toml
 series_accuracy = 1e-7
 star_smoothness = 0.3
 
-# The copies held in flash, for a failed SD card. The span is what the flash partition holds (partitions.csv): the
-# planets take about 295 KB a year. These are the spans of the card files of 2026-12-02.
+# The copies held in flash, for a failed SD card. The span is at most what the flash partition holds (partitions.csv):
+# the planets take about 295 KB a year. One year for now (2026-12-05): the century sets of 2026-12-02 proved that long
+# spans work, and checking every record of them takes minutes on the device. The flash set need not start where the
+# SD set does.
 [[set]]
 name = "flash"
 copies = 1                                  # flash holds one copy only
 header_copies = 1                           # its headers, should the card be gone and a header damaged
-planets = { from = "2026-01-01", years = 10 }
+planets = { from = "2026-01-01", years = 1 }
 stars = { from_year = 2000, years = 100 }
 
-# The SD card's set, over a century: the planets take about 29.5 MB.
+# The SD card's set, 2025 to 2035 for now (2026-12-05): the planets take about 3.2 MB. A century, 29.5 MB, was made
+# and checked on 2026-12-02. The SD set's start is not fixed: old log books may want years before the flash set's.
 [[set]]
 name = "sd"
 copies = 3
-planets = { from = "2026-01-01", years = 100 }
+planets = { from = "2025-01-01", years = 11 }
 stars = { from_year = 2000, years = 100 }
