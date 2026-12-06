@@ -56,6 +56,10 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(ids["OBSERVATIONS"], 21)
         self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 20, 100])
         self.assertEqual(ids["PERSISTENCE"], 28)
+        storage = {t.name: t.storage for t in self.definitions.file_types}
+        self.assertEqual(storage["RESULTS"], "history")
+        self.assertEqual(storage["OBSERVATIONS"], "low_loss")
+        self.assertEqual(storage["SOLAR_EPHEMERIS"], "master")
 
     def test_decisions(self):
         self.assertEqual(len(self.definitions.stars), 59)
@@ -104,6 +108,14 @@ class BrokenDefinitions(unittest.TestCase):
     def test_retired_id_with_a_name(self):
         self.replace("file_types.toml", 'id = 14\nretired', 'id = 14\nname = "AGAIN"\nretired')
         self.assert_refused("can never be assigned again")
+
+    def test_unknown_storage(self):
+        self.replace("file_types.toml", 'storage = "low_loss"\n', 'storage = "precious"\n')
+        self.assert_refused("not one of")
+
+    def test_device_file_kept_as_a_master(self):
+        self.replace("file_types.toml", 'storage = "distilled"\n', 'storage = "master"\n')
+        self.assert_refused("the pipeline's files are masters, and only they")
 
     def test_pipeline_file_without_format(self):
         self.replace("file_types.toml", 'format = "star_catalogue"\n', "")

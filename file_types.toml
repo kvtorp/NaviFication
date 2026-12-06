@@ -7,12 +7,21 @@
 # - a retired id keeps its entry, with the reason, and is never assigned again: a new layout takes a new id
 # - made_by is "pipeline" (made on the PC) or "device"
 # - format names the definition in formats/, for a file whose layout is shared; a device-only file has none
+# - storage is how the file is kept, by what its loss costs (NaviPuter info/file-hardening.md, decided 2026-12-06):
+#     master     made by the pipeline, nothing on board can make it: every copy there is room for, written once
+#     distilled  made by the device from other files, again on command: on the card; in the flash only without it
+#     low_loss   the navigator enters it again: on the card; in the flash only without it
+#     high_loss  much to enter again: on both, merged when they come from different devices
+#     device     what the device knows of itself: the flash's the master, the card's a backup
+#     history    a log never deleted lightly: on the card in as many copies as the masters, written once; the last
+#                entry in the flash
 
 [[type]]
 id = 1
 name = "SOLAR_EPHEMERIS"
 file = "solar.bin"
 made_by = "pipeline"
+storage = "master"
 format = "solar_ephemeris"
 
 [[type]]
@@ -20,6 +29,7 @@ id = 2
 name = "STAR_CATALOGUE"
 file = "stars-catalog.bin"
 made_by = "pipeline"
+storage = "master"
 format = "star_catalogue"
 
 [[type]]
@@ -27,6 +37,7 @@ id = 3
 name = "STAR_POSITIONS"
 file = "stars.bin"
 made_by = "pipeline"
+storage = "master"
 format = "star_positions"
 
 [[type]]
@@ -34,6 +45,7 @@ id = 4
 name = "SOLAR_CATALOGUE"
 file = "solar-catalog.bin"
 made_by = "pipeline"
+storage = "master"
 format = "solar_catalogue"
 
 [[type]]
@@ -73,12 +85,14 @@ id = 18
 name = "SYSTEM"
 file = "system.bin"
 made_by = "device"
+storage = "device"
 
 [[type]]
 id = 19
 name = "COPY_HEALTH"
 file = "health.bin"
 made_by = "device"
+storage = "device"
 
 [[type]]
 id = 20
@@ -89,42 +103,49 @@ id = 21
 name = "OBSERVATIONS"
 file = "observations.bin"
 made_by = "device"
+storage = "low_loss"
 
 [[type]]
 id = 22
 name = "INTERCEPTS"
 file = "intercepts.bin"
 made_by = "device"
+storage = "distilled"
 
 [[type]]
 id = 23
 name = "FIXES"
 file = "fixes.bin"
 made_by = "device"
+storage = "distilled"
 
 [[type]]
 id = 25
 name = "RESULT_OBSERVATIONS"
 file = "result-observations.bin"
 made_by = "device"
+storage = "history"
 
 [[type]]
 id = 26
 name = "RESULT_INTERCEPTS"
 file = "result-intercepts.bin"
 made_by = "device"
+storage = "history"
 
 [[type]]
 id = 27
 name = "RESULTS"
 file = "results.bin"
 made_by = "device"
+storage = "history"
 
 [[type]]
 id = 28
 name = "PERSISTENCE"
 file = "persist.bin"
 made_by = "device"
+storage = "low_loss"
 
 [[type]]
 id = 100
@@ -135,3 +156,4 @@ id = 101
 name = "INDEX"
 file = "body.idx"
 made_by = "device"
+storage = "distilled"

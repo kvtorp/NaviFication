@@ -38,6 +38,10 @@ MOST_COPIES = 9
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
 MADE_BY = ("pipeline", "device")
+
+# How a file is kept, by what its loss costs (NaviPuter info/file-hardening.md). A file the pipeline makes is a master;
+# one the device makes is anything else
+STORAGE = ("master", "distilled", "low_loss", "high_loss", "device", "history")
 FILE_TYPE_FIELD = "file_type"
 
 SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -117,6 +121,7 @@ class FileType:
     file: str
     made_by: str
     format: str             # the format's name, "" for a device-only file
+    storage: str            # one of STORAGE
 
 
 @dataclass(frozen=True)
@@ -253,8 +258,17 @@ def load_file_types(root, problems):
         if made_by == "pipeline" and not entry.get("format"):
             problems.append(f"file_types.toml: {name} is made by the pipeline, but names no format")
 
+        storage = entry.get("storage", "")
+
+        if storage not in STORAGE:
+            problems.append(f"file_types.toml: {name} is kept as {storage!r}, not one of {STORAGE}")
+
+        if (made_by == "pipeline") != (storage == "master"):
+            problems.append(f"file_types.toml: {name} is made by the {made_by} and kept as {storage!r}: the "
+                            f"pipeline's files are masters, and only they")
+
         names.add(name)
-        active.append(FileType(type_id, name, entry.get("file", ""), made_by, entry.get("format", "")))
+        active.append(FileType(type_id, name, entry.get("file", ""), made_by, entry.get("format", ""), storage))
 
     return tuple(sorted(active, key=lambda t: t.id)), tuple(sorted(retired, key=lambda r: r.id))
 
