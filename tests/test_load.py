@@ -54,7 +54,8 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(ids["INDEX"], 101)
         self.assertEqual(ids["SYSTEM"], 18)
         self.assertEqual(ids["OBSERVATIONS"], 21)
-        self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 100])
+        self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 20, 100])
+        self.assertEqual(ids["PERSISTENCE"], 28)
 
     def test_decisions(self):
         self.assertEqual(len(self.definitions.stars), 59)

@@ -82,9 +82,7 @@ made_by = "device"
 
 [[type]]
 id = 20
-name = "PERSISTENCE"
-file = "persist.bin"
-made_by = "device"
+retired = "persist.bin before its record kept the logging destination (Serial, the card, or none); superseded by 28"
 
 [[type]]
 id = 21
@@ -120,6 +118,12 @@ made_by = "device"
 id = 27
 name = "RESULTS"
 file = "results.bin"
+made_by = "device"
+
+[[type]]
+id = 28
+name = "PERSISTENCE"
+file = "persist.bin"
 made_by = "device"
 
 [[type]]
