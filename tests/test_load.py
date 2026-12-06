@@ -25,6 +25,7 @@ class RealDefinitions(unittest.TestCase):
             "star_positions": (9, 20),
             "solar_catalogue": (4, 20),
             "solar_ephemeris": (9, 101),
+            "waypoints": (25, 110),
         })
 
     def test_coefficients_are_three_axes_of_eight(self):
@@ -40,6 +41,7 @@ class RealDefinitions(unittest.TestCase):
             "star_positions": [("year_index", ["num_years"])],
             "solar_catalogue": [],
             "solar_ephemeris": [("day_offset", ["num_days"])],
+            "waypoints": [],
         })
 
     def test_header_copies(self):
@@ -56,10 +58,12 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(ids["OBSERVATIONS"], 21)
         self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 20, 100])
         self.assertEqual(ids["PERSISTENCE"], 28)
+        self.assertEqual(ids["WAYPOINTS"], 29)
         storage = {t.name: t.storage for t in self.definitions.file_types}
         self.assertEqual(storage["RESULTS"], "history")
         self.assertEqual(storage["OBSERVATIONS"], "low_loss")
         self.assertEqual(storage["SOLAR_EPHEMERIS"], "master")
+        self.assertEqual(storage["WAYPOINTS"], "high_loss")
 
     def test_decisions(self):
         self.assertEqual(len(self.definitions.stars), 59)

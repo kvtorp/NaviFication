@@ -1,0 +1,41 @@
+# Waypoints: named positions, one record per slot (NaviPuter info/waypoints.md). The navigator's own in the main file,
+# made on the device; collections made on the PC in the same layout. A deleted waypoint keeps its slot, marked, until
+# compaction moves a waypoint from the end of the file into it: so the slot is the record's place, and the number,
+# given once in its file, is what the navigator sees.
+
+file_type = "WAYPOINTS"
+
+# The last three fields are the write mark of the device's own files (NaviPuter records.h, MarkedHeader): the device
+# and boot of the last write, in the ten bytes before the checksum
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_slots", type = "u32" },                   # slots in the file, the deleted ones included
+    { name = "num_deleted", type = "u32" },                 # slots marked deleted
+    { name = "next_number", type = "u32" },                 # the number the next waypoint added gets
+    { name = "write_mark_device_high", type = "u16" },
+    { name = "write_mark_device_low", type = "u32" },
+    { name = "write_mark_boot", type = "u32" },
+]
+
+[record]
+fields = [
+    { name = "slot", type = "u32", key = true },
+    { name = "number", type = "u32" },                      # shown as WP<number>; never reused in its file
+    { name = "name", type = "ascii[16]" },
+    { name = "location_hash", type = "ascii[16]" },         # empty until designed: nearby places share a prefix
+    { name = "latitude", type = "f64", unit = "degrees" },  # geodetic
+    { name = "longitude", type = "f64", unit = "degrees" },
+    { name = "location", type = "f64[3]" },                 # earth-fixed geocentric unit vector
+    { name = "provenance", type = "u8" },                   # typed in, from a fix, from the origin, merged
+    { name = "deleted", type = "u8" },                      # 1: deleted, the slot free
+    { name = "creator_device_high", type = "u16" },         # the device that made it, its boot then, and the count
+    { name = "creator_device_low", type = "u32" },          # of waypoints made in that boot: the same waypoint on
+    { name = "creator_boot", type = "u32" },                # every device
+    { name = "creator_sequence", type = "u16" },
+    { name = "version", type = "u32" },                     # raised at every change; in a merge the higher wins
+    { name = "changed_device_high", type = "u16" },         # the device and boot of the last change
+    { name = "changed_device_low", type = "u32" },
+    { name = "changed_boot", type = "u32" },
+]
+index = "slot"
