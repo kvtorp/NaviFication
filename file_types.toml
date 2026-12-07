@@ -142,10 +142,7 @@ storage = "history"
 
 [[type]]
 id = 28
-name = "PERSISTENCE"
-file = "persist.bin"
-made_by = "device"
-storage = "low_loss"
+retired = "persist.bin before origin and destination became waypoints of their own (NaviPuter info/waypoints.md); superseded by 30"
 
 [[type]]
 id = 29
@@ -154,6 +151,13 @@ file = "waypoints.bin"
 made_by = "device"
 storage = "high_loss"
 format = "waypoints"
+
+[[type]]
+id = 30
+name = "PERSISTENCE"
+file = "persist.bin"
+made_by = "device"
+storage = "low_loss"
 
 [[type]]
 id = 100

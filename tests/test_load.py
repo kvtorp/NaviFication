@@ -56,8 +56,8 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(ids["INDEX"], 101)
         self.assertEqual(ids["SYSTEM"], 18)
         self.assertEqual(ids["OBSERVATIONS"], 21)
-        self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 20, 100])
-        self.assertEqual(ids["PERSISTENCE"], 28)
+        self.assertEqual([r.id for r in self.definitions.retired], [10, 11, 12, 13, 14, 15, 16, 17, 20, 28, 100])
+        self.assertEqual(ids["PERSISTENCE"], 30)
         self.assertEqual(ids["WAYPOINTS"], 29)
         storage = {t.name: t.storage for t in self.definitions.file_types}
         self.assertEqual(storage["RESULTS"], "history")
