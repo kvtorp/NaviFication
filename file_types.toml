@@ -9,7 +9,8 @@
 # - format names the definition in formats/, for a file whose layout is shared; a device-only file has none
 # - storage is how the file is kept, by what its loss costs (NaviPuter info/file-hardening.md, decided 2026-12-06):
 #     master     made by the pipeline, nothing on board can make it: every copy there is room for, written once
-#     distilled  made by the device from other files, again on command: on the card; in the flash only without it
+#     disposable cheap to lose: made again by the device, or by the navigator in a moment; on the card; in the
+#                flash only without it, and deleted there when the card is back
 #     low_loss   the navigator enters it again: on the card; in the flash only without it
 #     high_loss  much to enter again: on both, merged when they come from different devices
 #     device     what the device knows of itself: the flash's the master, the card's a backup
@@ -110,14 +111,14 @@ id = 22
 name = "INTERCEPTS"
 file = "intercepts.bin"
 made_by = "device"
-storage = "distilled"
+storage = "disposable"
 
 [[type]]
 id = 23
 name = "FIXES"
 file = "fixes.bin"
 made_by = "device"
-storage = "distilled"
+storage = "disposable"
 
 [[type]]
 id = 25
@@ -160,6 +161,14 @@ made_by = "device"
 storage = "low_loss"
 
 [[type]]
+id = 31
+name = "OBSERVATION_PLAN"
+file = "plan.bin"
+made_by = "device"
+storage = "disposable"
+format = "observation_plan"
+
+[[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"
 
@@ -168,4 +177,4 @@ id = 101
 name = "INDEX"
 file = "body.idx"
 made_by = "device"
-storage = "distilled"
+storage = "disposable"

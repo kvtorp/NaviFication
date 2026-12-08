@@ -41,7 +41,7 @@ MADE_BY = ("pipeline", "device")
 
 # How a file is kept, by what its loss costs (NaviPuter info/file-hardening.md). A file the pipeline makes is a master;
 # one the device makes is anything else
-STORAGE = ("master", "distilled", "low_loss", "high_loss", "device", "history")
+STORAGE = ("master", "disposable", "low_loss", "high_loss", "device", "history")
 FILE_TYPE_FIELD = "file_type"
 
 SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")

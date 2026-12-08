@@ -26,6 +26,7 @@ class RealDefinitions(unittest.TestCase):
             "solar_catalogue": (4, 20),
             "solar_ephemeris": (9, 101),
             "waypoints": (25, 110),
+            "observation_plan": (82, 23),
         })
 
     def test_coefficients_are_three_axes_of_eight(self):
@@ -42,6 +43,7 @@ class RealDefinitions(unittest.TestCase):
             "solar_catalogue": [],
             "solar_ephemeris": [("day_offset", ["num_days"])],
             "waypoints": [],
+            "observation_plan": [],
         })
 
     def test_header_copies(self):
@@ -118,7 +120,7 @@ class BrokenDefinitions(unittest.TestCase):
         self.assert_refused("not one of")
 
     def test_device_file_kept_as_a_master(self):
-        self.replace("file_types.toml", 'storage = "distilled"\n', 'storage = "master"\n')
+        self.replace("file_types.toml", 'storage = "disposable"\n', 'storage = "master"\n')
         self.assert_refused("the pipeline's files are masters, and only they")
 
     def test_pipeline_file_without_format(self):

@@ -1,0 +1,38 @@
+# The observation plan: the bodies the navigator means to observe, in order (NaviPuter, Ortho > Plan). Made on the
+# device, one file, disposable: a new plan replaces it. The situation, the date, time and position the sights are
+# planned for, is given whole or not at all, as the almanac needs all three; with it, each body's altitude and azimuth
+# there and then are kept, to view the plan by and to observe with.
+
+file_type = "OBSERVATION_PLAN"
+
+# The last three fields are the write mark of the device's own files (NaviPuter records.h, MarkedHeader): the device
+# and boot of the last write, in the ten bytes before the checksum
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_bodies", type = "u32" },
+    { name = "situation", type = "u8" },                    # 1: the date, time and position below are set; 0: none
+    { name = "year", type = "u16" },                        # UTC
+    { name = "month", type = "u8" },
+    { name = "day", type = "u8" },
+    { name = "hour", type = "u8" },
+    { name = "minute", type = "u8" },
+    { name = "second", type = "u8" },
+    { name = "place_source", type = "u8" },                 # 1 the origin, 2 the destination, 3 the fix, 4 a waypoint
+    { name = "place_name", type = "ascii[16]" },            # the waypoint's name, as it was then
+    { name = "latitude", type = "f64", unit = "degrees" },  # geodetic
+    { name = "longitude", type = "f64", unit = "degrees" },
+    { name = "location", type = "f64[3]" },                 # earth-fixed geocentric unit vector
+    { name = "write_mark_device_high", type = "u16" },
+    { name = "write_mark_device_low", type = "u32" },
+    { name = "write_mark_boot", type = "u32" },
+]
+
+[record]
+fields = [
+    { name = "index", type = "u32", key = true },
+    { name = "body", type = "u8" },                         # as the device numbers them: solar 0 to 7, star n 128 + n
+    { name = "altitude", type = "f64", unit = "radians" },  # what the sextant reads, dip and refraction in; 0 without
+    { name = "azimuth", type = "f64", unit = "radians" },   # true; 0 without the situation
+]
+index = "index"
