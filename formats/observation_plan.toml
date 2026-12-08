@@ -32,7 +32,7 @@ fields = [
 fields = [
     { name = "index", type = "u32", key = true },
     { name = "body", type = "u8" },                         # as the device numbers them: solar 0 to 7, star n 128 + n
-    { name = "altitude", type = "f64", unit = "radians" },  # what the sextant reads, dip and refraction in; 0 without
-    { name = "azimuth", type = "f64", unit = "radians" },   # true; 0 without the situation
+    { name = "altitude", type = "f64", unit = "radians" },  # what the sextant reads, dip and refraction in; NaN both
+    { name = "azimuth", type = "f64", unit = "radians" },   # true;   without the situation, or a body not placed
 ]
 index = "index"
