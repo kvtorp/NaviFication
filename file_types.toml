@@ -16,6 +16,8 @@
 #     device     what the device knows of itself: the flash's the master, the card's a backup
 #     history    a log never deleted lightly: on the card in as many copies as the masters, written once; the last
 #                entry in the flash
+#     medium     what a medium knows of itself: on that medium alone, never copied or merged, so that it follows the
+#                card into another device
 
 [[type]]
 id = 1
@@ -167,6 +169,13 @@ file = "plan.bin"
 made_by = "device"
 storage = "disposable"
 format = "observation_plan"
+
+[[type]]
+id = 32
+name = "MEDIUM_HEALTH"
+file = "medium.bin"
+made_by = "device"
+storage = "medium"
 
 [[type]]
 id = 100
