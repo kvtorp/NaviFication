@@ -158,6 +158,21 @@ class Star:
 
 
 @dataclass(frozen=True)
+class AsterismStar:
+    name: str
+    ra: float               # degrees, J2000
+    dec: float
+
+
+@dataclass(frozen=True)
+class Asterism:
+    """Lines that join stars into a shape the eye finds in the sky: a background for the device's planisphere."""
+    name: str
+    stars: tuple            # of AsterismStar
+    lines: tuple            # pairs of indices into stars
+
+
+@dataclass(frozen=True)
 class DataSet:
     name: str
     planets_start: str      # ISO date, 1 January
@@ -197,6 +212,7 @@ class Definitions:
     sources: dict           # key to Source
     checks: Checks
     revision: str = field(default="")
+    asterisms: tuple = field(default=())
 
     def file_type(self, name):
         return next((t for t in self.file_types if t.name == name), None)
@@ -547,6 +563,55 @@ def load_stars(root, formats, problems):
     return tuple(stars)
 
 
+def load_asterisms(root, problems):
+    """decisions/asterisms.toml: each star a direction, unique by name within its asterism, each line two of them."""
+    data = read_toml(os.path.join(root, "decisions", "asterisms.toml"), problems)
+    asterisms = []
+    names = set()
+
+    for entry in data.get("asterism", []):
+        name = entry.get("name", "")
+        where = f"decisions/asterisms.toml: {name or 'an asterism'}"
+        stars = []
+        index = {}
+
+        if not name:
+            problems.append(f"{where} has no name")
+
+        if name in names:
+            problems.append(f"{where} is given twice")
+
+        names.add(name)
+
+        for star in entry.get("stars", []):
+            star_name, ra, dec = star.get("name", ""), star.get("ra"), star.get("dec")
+            direction = isinstance(ra, (int, float)) and isinstance(dec, (int, float))
+
+            if not star_name or star_name in index:
+                problems.append(f"{where}: star {star_name!r} has no name, or is given twice")
+
+            if not direction or not (0 <= ra < 360 and -90 <= dec <= 90):
+                problems.append(f"{where}: {star_name} at ra {ra}, dec {dec} is not a direction")
+
+            index[star_name] = len(stars)
+            stars.append(AsterismStar(star_name, float(ra) if direction else 0.0, float(dec) if direction else 0.0))
+
+        lines = []
+
+        for line in entry.get("lines", []):
+            joined = isinstance(line, list) and len(line) == 2 and all(n in index for n in line) and line[0] != line[1]
+
+            if not joined:
+                problems.append(f"{where}: line {line} does not join two of its stars")
+                continue
+
+            lines.append((index[line[0]], index[line[1]]))
+
+        asterisms.append(Asterism(name, tuple(stars), tuple(lines)))
+
+    return tuple(asterisms)
+
+
 def load_generation(root, formats, sources, problems):
     data = read_toml(os.path.join(root, "decisions", "generation.toml"), problems)
     positions = formats.get("star_positions")
@@ -673,19 +738,21 @@ def load(root=ROOT):
     bodies = load_bodies(root, formats, problems)
     stars = load_stars(root, formats, problems)
     data_sets, kernel, checks = load_generation(root, formats, sources, problems)
+    asterisms = load_asterisms(root, problems)
 
     if problems:
         raise DefinitionError(problems)
 
     return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources, checks,
-                       revision_of(root))
+                       revision_of(root), asterisms)
 
 
 if __name__ == "__main__":
     loaded = load()
     print(f"NaviFication at {loaded.revision or 'no commit'}: {len(loaded.file_types)} file types "
           f"({len(loaded.retired)} retired), {len(loaded.formats)} formats, {len(loaded.bodies)} bodies, "
-          f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources")
+          f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources, "
+          f"{len(loaded.asterisms)} asterisms")
 
     for loaded_format in loaded.formats.values():
         print(f"  {loaded_format.name}: type {loaded_format.file_type.id}, header {loaded_format.header.size} bytes, "

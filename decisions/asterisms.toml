@@ -1,0 +1,736 @@
+# The asterisms: the lines that join stars into the shapes the eye finds in the sky, drawn behind the bodies on the
+# device's planisphere, so that the bodies can be found by them. A background, not a navigation source: the stars are
+# not navigation stars, though many are, and their directions are as the navigator's celestial globe has them.
+#
+# Imported from the globe's OpenSCAD model, constellations.scad, by tools/import_asterisms.py; edited by hand after,
+# if need be, until the next import replaces the whole.
+#
+# name: the asterism's, as written. stars: each star's name, unique within its asterism, and its direction, J2000:
+#   ra right ascension and dec declination, degrees. lines: pairs of the stars' names, each joined by a line.
+
+[[asterism]]
+name = "Orion"
+stars = [
+    { name = "Betelgeuse", ra = 88.792939, dec = 7.407064 },
+    { name = "Bellatrix", ra = 81.282764, dec = 6.349703 },
+    { name = "Mintaka", ra = 83.001667, dec = -0.299095 },
+    { name = "Alnitak", ra = 85.189694, dec = -1.942851 },
+    { name = "Saiph", ra = 86.939120, dec = -9.669605 },
+    { name = "Rigel", ra = 78.634467, dec = -8.201638 },
+    { name = "Meissa", ra = 83.784484, dec = 9.934164 },
+]
+lines = [
+    ["Betelgeuse", "Bellatrix"],
+    ["Betelgeuse", "Alnitak"],
+    ["Bellatrix", "Mintaka"],
+    ["Mintaka", "Alnitak"],
+    ["Mintaka", "Rigel"],
+    ["Alnitak", "Saiph"],
+    ["Saiph", "Rigel"],
+]
+
+[[asterism]]
+name = "Taurus"
+stars = [
+    { name = "Aldebaran", ra = 68.980163, dec = 16.509302 },
+    { name = "Elnath", ra = 81.572971, dec = 28.607452 },
+    { name = "Zeta", ra = 84.411189, dec = 21.142544 },
+    { name = "Xi", ra = 51.792296, dec = 9.732675 },
+    { name = "Gamma", ra = 64.948349, dec = 15.627642 },
+    { name = "Epsilon/Ain", ra = 67.154168, dec = 19.180434 },
+]
+lines = [
+    ["Elnath", "Epsilon/Ain"],
+    ["Epsilon/Ain", "Gamma"],
+    ["Zeta", "Aldebaran"],
+    ["Aldebaran", "Gamma"],
+    ["Gamma", "Xi"],
+]
+
+[[asterism]]
+name = "Gemini"
+stars = [
+    { name = "Propus", ra = 93.719583, dec = 22.506833 },
+    { name = "Castor", ra = 113.650000, dec = 31.888639 },
+    { name = "Pollux", ra = 116.330667, dec = 28.026306 },
+    { name = "Alhena", ra = 99.427917, dec = 16.399417 },
+]
+lines = [
+    ["Propus", "Castor"],
+    ["Castor", "Pollux"],
+    ["Pollux", "Alhena"],
+]
+
+[[asterism]]
+name = "Leo"
+stars = [
+    { name = "Regulus", ra = 152.093583, dec = 11.967194 },
+    { name = "Chertan", ra = 168.560000, dec = 15.429750 },
+    { name = "Denebola", ra = 177.266167, dec = 14.572333 },
+    { name = "Zosma", ra = 168.526708, dec = 20.524028 },
+    { name = "Algieba", ra = 154.992333, dec = 19.841861 },
+    { name = "Eta", ra = 151.833125, dec = 16.762667 },
+    { name = "Adhafera", ra = 154.172500, dec = 23.417333 },
+    { name = "Rasalas", ra = 148.191500, dec = 26.007083 },
+    { name = "Algenubi", ra = 146.462917, dec = 23.774278 },
+]
+lines = [
+    ["Regulus", "Chertan"],
+    ["Chertan", "Denebola"],
+    ["Denebola", "Zosma"],
+    ["Zosma", "Algieba"],
+    ["Algieba", "Eta"],
+    ["Eta", "Regulus"],
+    ["Algieba", "Adhafera"],
+    ["Adhafera", "Rasalas"],
+    ["Rasalas", "Algenubi"],
+]
+
+[[asterism]]
+name = "Cygnus"
+stars = [
+    { name = "Deneb", ra = 310.357958, dec = 45.280333 },
+    { name = "Sadr", ra = 305.557083, dec = 40.256694 },
+    { name = "Albireo", ra = 292.680375, dec = 27.959694 },
+    { name = "Aljanah", ra = 311.551792, dec = 33.969444 },
+    { name = "Zeta", ra = 318.234083, dec = 30.227083 },
+    { name = "Delta", ra = 296.243500, dec = 45.130694 },
+    { name = "Kappa", ra = 289.275458, dec = 53.368167 },
+]
+lines = [
+    ["Deneb", "Sadr"],
+    ["Sadr", "Albireo"],
+    ["Sadr", "Aljanah"],
+    ["Aljanah", "Zeta"],
+    ["Sadr", "Delta"],
+    ["Delta", "Kappa"],
+]
+
+[[asterism]]
+name = "Lyra"
+stars = [
+    { name = "Vega", ra = 279.234125, dec = 38.783000 },
+    { name = "Zeta", ra = 281.193083, dec = 37.605056 },
+    { name = "Beta", ra = 282.519583, dec = 33.362667 },
+    { name = "Gamma", ra = 284.735917, dec = 32.689556 },
+    { name = "Delta", ra = 283.626208, dec = 36.898611 },
+]
+lines = [
+    ["Vega", "Zeta"],
+    ["Zeta", "Beta"],
+    ["Beta", "Gamma"],
+    ["Gamma", "Delta"],
+    ["Delta", "Zeta"],
+]
+
+[[asterism]]
+name = "Big Dipper"
+stars = [
+    { name = "Alkaid", ra = 206.885625, dec = 49.313306 },
+    { name = "Mizar", ra = 200.981417, dec = 54.925361 },
+    { name = "Alioth", ra = 193.506792, dec = 55.959833 },
+    { name = "Megrez", ra = 183.856042, dec = 57.032611 },
+    { name = "Dubhe", ra = 165.932500, dec = 61.751111 },
+    { name = "Merak", ra = 165.459958, dec = 56.382333 },
+    { name = "Phecda", ra = 178.457250, dec = 53.694722 },
+]
+lines = [
+    ["Alkaid", "Mizar"],
+    ["Mizar", "Alioth"],
+    ["Alioth", "Megrez"],
+    ["Megrez", "Dubhe"],
+    ["Dubhe", "Merak"],
+    ["Merak", "Phecda"],
+    ["Phecda", "Megrez"],
+]
+
+[[asterism]]
+name = "Scorpius"
+stars = [
+    { name = "Antares", ra = 247.351958, dec = -26.431944 },
+    { name = "Beta", ra = 241.359292, dec = -19.805389 },
+    { name = "Delta", ra = 240.083375, dec = -22.621611 },
+    { name = "Pi", ra = 239.713000, dec = -26.114056 },
+    { name = "Epsilon", ra = 252.542667, dec = -34.292611 },
+    { name = "My", ra = 252.967667, dec = -38.047333 },
+    { name = "Zeta", ra = 253.646292, dec = -42.360750 },
+    { name = "Eta", ra = 258.038250, dec = -43.238500 },
+    { name = "Theta", ra = 264.329708, dec = -42.997833 },
+    { name = "Kappa", ra = 265.622000, dec = -39.029917 },
+    { name = "Lambda", ra = 263.402208, dec = -37.103750 },
+]
+lines = [
+    ["Antares", "Beta"],
+    ["Antares", "Delta"],
+    ["Antares", "Pi"],
+    ["Antares", "Epsilon"],
+    ["Epsilon", "My"],
+    ["My", "Zeta"],
+    ["Zeta", "Eta"],
+    ["Eta", "Theta"],
+    ["Theta", "Kappa"],
+    ["Kappa", "Lambda"],
+]
+
+[[asterism]]
+name = "Boötes"
+stars = [
+    { name = "Arcturus", ra = 213.918125, dec = 19.187278 },
+    { name = "Izar", ra = 221.246750, dec = 27.074222 },
+    { name = "Delta", ra = 228.875417, dec = 33.315111 },
+    { name = "Beta", ra = 225.486625, dec = 40.390639 },
+    { name = "Gamma", ra = 218.019833, dec = 38.307889 },
+    { name = "Rho", ra = 217.957750, dec = 30.371139 },
+]
+lines = [
+    ["Arcturus", "Izar"],
+    ["Izar", "Delta"],
+    ["Delta", "Beta"],
+    ["Beta", "Gamma"],
+    ["Gamma", "Rho"],
+    ["Rho", "Arcturus"],
+]
+
+[[asterism]]
+name = "Virgo"
+stars = [
+    { name = "Spica", ra = 201.298333, dec = -11.161250 },
+    { name = "Porrima", ra = 190.416667, dec = -1.449528 },
+    { name = "Vindemiatrix", ra = 195.544833, dec = 10.959111 },
+    { name = "eta", ra = 184.976625, dec = -0.666750 },
+    { name = "beta", ra = 177.672042, dec = 1.765389 },
+    { name = "ny", ra = 176.464875, dec = 6.529806 },
+    { name = "omicron", ra = 181.302792, dec = 8.732833 },
+    { name = "zeta", ra = 203.673958, dec = -0.595944 },
+    { name = "iota", ra = 214.003667, dec = -5.999528 },
+    { name = "my", ra = 220.764833, dec = -5.657417 },
+    { name = "tau", ra = 210.411583, dec = 1.544583 },
+    { name = "109", ra = 221.562458, dec = 1.892944 },
+]
+lines = [
+    ["Porrima", "Vindemiatrix"],
+    ["Porrima", "Spica"],
+    ["Porrima", "eta"],
+    ["eta", "beta"],
+    ["beta", "ny"],
+    ["ny", "omicron"],
+    ["omicron", "eta"],
+    ["Porrima", "zeta"],
+    ["zeta", "iota"],
+    ["iota", "my"],
+    ["zeta", "tau"],
+    ["tau", "109"],
+]
+
+[[asterism]]
+name = "Cassiopeia"
+stars = [
+    { name = "Caph", ra = 2.292042, dec = 59.150222 },
+    { name = "Schedar", ra = 10.126625, dec = 56.537417 },
+    { name = "Gamma", ra = 14.177083, dec = 60.716750 },
+    { name = "Ruchbah", ra = 21.452500, dec = 60.235417 },
+    { name = "Segin", ra = 28.598667, dec = 63.670139 },
+]
+lines = [
+    ["Caph", "Schedar"],
+    ["Schedar", "Gamma"],
+    ["Gamma", "Ruchbah"],
+    ["Ruchbah", "Segin"],
+]
+
+[[asterism]]
+name = "Corona Borealis"
+stars = [
+    { name = "Theta", ra = 233.232500, dec = 31.359167 },
+    { name = "Beta", ra = 231.957708, dec = 29.105500 },
+    { name = "Alphecca", ra = 233.671625, dec = 26.714917 },
+    { name = "Gamma", ra = 235.686000, dec = 26.295528 },
+    { name = "Delta", ra = 237.398750, dec = 26.068556 },
+    { name = "Epsilon", ra = 239.397083, dec = 26.878028 },
+    { name = "iota", ra = 240.360792, dec = 29.851083 },
+]
+lines = [
+    ["Theta", "Beta"],
+    ["Beta", "Alphecca"],
+    ["Alphecca", "Gamma"],
+    ["Gamma", "Delta"],
+    ["Delta", "Epsilon"],
+    ["Epsilon", "iota"],
+]
+
+[[asterism]]
+name = "Aquila"
+stars = [
+    { name = "Altair", ra = 297.694500, dec = 8.867389 },
+    { name = "Delta", ra = 291.373958, dec = 3.114583 },
+    { name = "Zeta", ra = 286.352542, dec = 13.863722 },
+    { name = "Lambda", ra = 286.562292, dec = -4.882333 },
+    { name = "Theta", ra = 302.826083, dec = -0.821472 },
+]
+lines = [
+    ["Altair", "Delta"],
+    ["Delta", "Zeta"],
+    ["Delta", "Lambda"],
+    ["Delta", "Theta"],
+]
+
+[[asterism]]
+name = "Perseus"
+stars = [
+    { name = "Mirfak", ra = 51.080625, dec = 49.861250 },
+    { name = "Algol", ra = 47.042208, dec = 40.955639 },
+    { name = "Gamma", ra = 46.199125, dec = 53.506444 },
+    { name = "Epsilon", ra = 59.463417, dec = 40.010278 },
+    { name = "Zeta", ra = 58.533000, dec = 31.883667 },
+]
+lines = [
+    ["Gamma", "Mirfak"],
+    ["Mirfak", "Algol"],
+    ["Mirfak", "Epsilon"],
+    ["Epsilon", "Zeta"],
+]
+
+[[asterism]]
+name = "Auriga"
+stars = [
+    { name = "Capella", ra = 79.172083, dec = 45.999028 },
+    { name = "Beta", ra = 89.882375, dec = 44.947444 },
+    { name = "Theta", ra = 89.930167, dec = 37.212778 },
+    { name = "Beta Tauri", ra = 81.572917, dec = 28.607861 },
+    { name = "Iota", ra = 74.248333, dec = 33.166139 },
+]
+lines = [
+    ["Capella", "Beta"],
+    ["Beta", "Theta"],
+    ["Theta", "Beta Tauri"],
+    ["Beta Tauri", "Iota"],
+    ["Iota", "Capella"],
+]
+
+[[asterism]]
+name = "Pegasus"
+stars = [
+    { name = "Enif", ra = 326.046417, dec = 9.875000 },
+    { name = "Theta", ra = 332.549250, dec = 6.197778 },
+    { name = "Zeta", ra = 340.365292, dec = 10.831389 },
+    { name = "Alpha", ra = 346.190083, dec = 15.205361 },
+    { name = "Gamma", ra = 3.308958, dec = 15.183611 },
+    { name = "Alpheratz", ra = 2.096542, dec = 29.090833 },
+    { name = "Beta", ra = 345.943042, dec = 28.082444 },
+    { name = "Eta", ra = 340.750542, dec = 30.221306 },
+    { name = "Pi", ra = 332.496875, dec = 33.178278 },
+    { name = "Lambda", ra = 341.632667, dec = 23.565667 },
+    { name = "Iota", ra = 331.751958, dec = 25.345056 },
+]
+lines = [
+    ["Enif", "Theta"],
+    ["Theta", "Zeta"],
+    ["Zeta", "Alpha"],
+    ["Alpha", "Gamma"],
+    ["Gamma", "Alpheratz"],
+    ["Alpheratz", "Beta"],
+    ["Beta", "Alpha"],
+    ["Beta", "Eta"],
+    ["Eta", "Pi"],
+    ["Beta", "Lambda"],
+    ["Lambda", "Iota"],
+]
+
+[[asterism]]
+name = "Ophiuchus"
+stars = [
+    { name = "Alpha - Rasalhague", ra = 263.733333, dec = 12.560583 },
+    { name = "Beta - Cebalrai", ra = 265.868250, dec = 4.566917 },
+    { name = "Eta - Sabik", ra = 257.594417, dec = -15.725139 },
+    { name = "Zeta", ra = 249.289708, dec = -10.567139 },
+    { name = "Delta", ra = 243.586542, dec = -3.693972 },
+    { name = "Kappa", ra = 254.417792, dec = 9.375056 },
+]
+lines = [
+    ["Alpha - Rasalhague", "Beta - Cebalrai"],
+    ["Beta - Cebalrai", "Eta - Sabik"],
+    ["Eta - Sabik", "Zeta"],
+    ["Zeta", "Delta"],
+    ["Delta", "Kappa"],
+    ["Kappa", "Alpha - Rasalhague"],
+]
+
+[[asterism]]
+name = "Canis Major"
+stars = [
+    { name = "Sirius", ra = 101.288542, dec = -16.713139 },
+    { name = "Beta", ra = 95.674958, dec = -17.955917 },
+    { name = "Adhara", ra = 104.656458, dec = -28.972083 },
+    { name = "Delta", ra = 107.097875, dec = -26.393194 },
+    { name = "Eta", ra = 111.023792, dec = -29.303111 },
+]
+lines = [
+    ["Sirius", "Beta"],
+    ["Sirius", "Delta"],
+    ["Delta", "Adhara"],
+    ["Delta", "Eta"],
+]
+
+[[asterism]]
+name = "Andromeda"
+stars = [
+    { name = "Alpheratz", ra = 2.096542, dec = 29.090833 },
+    { name = "Delta", ra = 9.831667, dec = 30.861222 },
+    { name = "Mirach", ra = 17.432500, dec = 35.620833 },
+    { name = "Almach", ra = 30.974667, dec = 42.329861 },
+    { name = "Pi", ra = 9.220167, dec = 33.719361 },
+    { name = "My", ra = 14.187917, dec = 38.499250 },
+    { name = "Nembus 51", ra = 24.497917, dec = 48.628500 },
+]
+lines = [
+    ["Alpheratz", "Delta"],
+    ["Delta", "Mirach"],
+    ["Mirach", "Almach"],
+    ["Alpheratz", "Pi"],
+    ["Pi", "My"],
+    ["My", "Nembus 51"],
+]
+
+[[asterism]]
+name = "Aries"
+stars = [
+    { name = "Beta", ra = 28.659792, dec = 20.808306 },
+    { name = "Hamal", ra = 31.792875, dec = 23.462778 },
+    { name = "41", ra = 42.495792, dec = 27.260778 },
+]
+lines = [
+    ["Beta", "Hamal"],
+    ["Hamal", "41"],
+]
+
+[[asterism]]
+name = "Canis Minor"
+stars = [
+    { name = "Procyon", ra = 114.827250, dec = 5.227500 },
+    { name = "Beta", ra = 111.787792, dec = 8.289417 },
+]
+lines = [
+    ["Procyon", "Beta"],
+]
+
+[[asterism]]
+name = "Carina"
+stars = [
+    { name = "Canopus", ra = 95.987875, dec = -52.695722 },
+    { name = "Avior", ra = 125.628583, dec = -59.509528 },
+    { name = "Iota", ra = 139.272625, dec = -59.275250 },
+    { name = "q", ra = 154.270875, dec = -61.332333 },
+    { name = "p", ra = 158.006167, dec = -61.685361 },
+    { name = "Theta", ra = 160.739292, dec = -64.394472 },
+    { name = "Omega", ra = 153.434500, dec = -70.037917 },
+    { name = "Miaplacidus", ra = 138.301000, dec = -69.717472 },
+]
+lines = [
+    ["Canopus", "Avior"],
+    ["Avior", "Iota"],
+    ["Iota", "q"],
+    ["q", "p"],
+    ["p", "Theta"],
+    ["Theta", "Omega"],
+    ["Omega", "Miaplacidus"],
+]
+
+[[asterism]]
+name = "Centaurus"
+stars = [
+    { name = "Rigil", ra = 219.920417, dec = -60.835139 },
+    { name = "Hadar", ra = 210.956000, dec = -60.372972 },
+    { name = "Epsilon", ra = 204.971958, dec = -53.466361 },
+    { name = "Gamma", ra = 190.380000, dec = -48.959889 },
+    { name = "Delta", ra = 182.089750, dec = -50.722417 },
+    { name = "Zeta", ra = 208.885125, dec = -47.288278 },
+    { name = "Ny", ra = 207.376250, dec = -41.687667 },
+    { name = "Iota", ra = 200.150292, dec = -36.712083 },
+    { name = "Menkent", ra = 211.672167, dec = -36.368694 },
+    { name = "Eta", ra = 218.876875, dec = -42.157750 },
+]
+lines = [
+    ["Rigil", "Hadar"],
+    ["Hadar", "Epsilon"],
+    ["Epsilon", "Gamma"],
+    ["Gamma", "Delta"],
+    ["Epsilon", "Zeta"],
+    ["Gamma", "Zeta"],
+    ["Zeta", "Ny"],
+    ["Ny", "Iota"],
+    ["Ny", "Menkent"],
+    ["Ny", "Eta"],
+]
+
+[[asterism]]
+name = "Crux"
+stars = [
+    { name = "Acrux", ra = 186.649750, dec = -63.099056 },
+    { name = "Gacrux", ra = 187.791375, dec = -57.112556 },
+    { name = "Beta", ra = 191.930500, dec = -59.688722 },
+    { name = "Delta", ra = 183.786500, dec = -58.748889 },
+]
+lines = [
+    ["Acrux", "Gacrux"],
+    ["Beta", "Delta"],
+]
+
+[[asterism]]
+name = "Cetus"
+stars = [
+    { name = "Menkar", ra = 45.569917, dec = 4.089917 },
+    { name = "Lambda", ra = 44.928750, dec = 8.907389 },
+    { name = "My", ra = 41.234875, dec = 10.114222 },
+    { name = "Ny", ra = 38.968708, dec = 5.593306 },
+    { name = "Gamma", ra = 40.825500, dec = 3.236167 },
+    { name = "Delta", ra = 39.870625, dec = 0.328528 },
+    { name = "Mira", ra = 34.836625, dec = -2.977056 },
+    { name = "Zeta", ra = 27.865042, dec = -10.334944 },
+    { name = "Tau", ra = 26.021375, dec = -15.939556 },
+    { name = "Diphda", ra = 10.896792, dec = -17.986694 },
+    { name = "Iota", ra = 4.857000, dec = -8.823833 },
+    { name = "Eta", ra = 17.146917, dec = -10.181917 },
+    { name = "Theta", ra = 21.006042, dec = -8.182750 },
+]
+lines = [
+    ["Menkar", "Lambda"],
+    ["Lambda", "My"],
+    ["My", "Ny"],
+    ["Ny", "Gamma"],
+    ["Gamma", "Menkar"],
+    ["Gamma", "Delta"],
+    ["Delta", "Mira"],
+    ["Mira", "Zeta"],
+    ["Zeta", "Tau"],
+    ["Tau", "Diphda"],
+    ["Diphda", "Iota"],
+    ["Iota", "Eta"],
+    ["Eta", "Theta"],
+    ["Theta", "Zeta"],
+]
+
+[[asterism]]
+name = "Corvus"
+stars = [
+    { name = "Gienah", ra = 183.951958, dec = -17.541972 },
+    { name = "Epsilon", ra = 182.531375, dec = -22.619806 },
+    { name = "Beta", ra = 188.596792, dec = -23.396611 },
+    { name = "Delta", ra = 187.466583, dec = -16.515083 },
+]
+lines = [
+    ["Gienah", "Epsilon"],
+    ["Gienah", "Beta"],
+    ["Gienah", "Delta"],
+]
+
+[[asterism]]
+name = "Draco"
+stars = [
+    { name = "Eltanin", ra = 269.151583, dec = 51.488944 },
+    { name = "Beta", ra = 262.608250, dec = 52.301361 },
+    { name = "Xi", ra = 268.381792, dec = 56.872444 },
+    { name = "Delta", ra = 288.138125, dec = 67.661306 },
+    { name = "Chi", ra = 275.259750, dec = 72.733694 },
+    { name = "Zeta", ra = 257.196792, dec = 65.714639 },
+    { name = "Theta", ra = 240.473750, dec = 58.564444 },
+    { name = "Iota", ra = 231.232417, dec = 58.966028 },
+    { name = "Alpha", ra = 211.097625, dec = 64.375806 },
+]
+lines = [
+    ["Eltanin", "Beta"],
+    ["Beta", "Xi"],
+    ["Xi", "Eltanin"],
+    ["Xi", "Delta"],
+    ["Delta", "Chi"],
+    ["Chi", "Zeta"],
+    ["Zeta", "Theta"],
+    ["Theta", "Iota"],
+    ["Iota", "Alpha"],
+]
+
+[[asterism]]
+name = "Eridanus"
+stars = [
+    { name = "Achernar", ra = 24.427917, dec = -57.236667 },
+    { name = "Phi", ra = 34.127083, dec = -51.512111 },
+    { name = "Acamar", ra = 44.565500, dec = -40.304722 },
+    { name = "u4", ra = 64.473417, dec = -33.798333 },
+    { name = "u2", ra = 68.887792, dec = -30.562306 },
+    { name = "t6", ra = 56.712458, dec = -23.248444 },
+    { name = "t3", ra = 45.598292, dec = -23.624333 },
+]
+lines = [
+    ["Achernar", "Phi"],
+    ["Phi", "Acamar"],
+    ["Acamar", "u4"],
+    ["u4", "u2"],
+    ["u2", "t6"],
+    ["t6", "t3"],
+]
+
+[[asterism]]
+name = "Grus"
+stars = [
+    { name = "Alnair", ra = 332.057833, dec = -46.960611 },
+    { name = "Zeta", ra = 345.220292, dec = -52.754111 },
+    { name = "Epsilon", ra = 342.138333, dec = -51.316694 },
+    { name = "Beta", ra = 340.666375, dec = -46.884556 },
+    { name = "Delta", ra = 337.317292, dec = -43.495556 },
+    { name = "Gamma", ra = 328.481667, dec = -37.364833 },
+]
+lines = [
+    ["Zeta", "Epsilon"],
+    ["Epsilon", "Beta"],
+    ["Beta", "Delta"],
+    ["Delta", "Gamma"],
+    ["Alnair", "Beta"],
+    ["Alnair", "Delta"],
+]
+
+[[asterism]]
+name = "Hydra"
+stars = [
+    { name = "Epsilon", ra = 131.694375, dec = 6.418917 },
+    { name = "Zeta", ra = 133.848667, dec = 5.945528 },
+    { name = "Iota", ra = 144.963875, dec = -1.142667 },
+    { name = "Alphard", ra = 141.896875, dec = -8.658694 },
+    { name = "u1", ra = 147.869500, dec = -14.846556 },
+    { name = "Lambda", ra = 152.647500, dec = -12.353833 },
+    { name = "My", ra = 156.522958, dec = -16.836083 },
+    { name = "Ny", ra = 162.405958, dec = -16.194139 },
+    { name = "Xi", ra = 173.251083, dec = -31.857528 },
+    { name = "Beta", ra = 178.227333, dec = -33.908139 },
+    { name = "Gamma", ra = 199.730208, dec = -23.171417 },
+    { name = "Pi", ra = 211.592792, dec = -26.682028 },
+]
+lines = [
+    ["Epsilon", "Zeta"],
+    ["Zeta", "Iota"],
+    ["Iota", "Alphard"],
+    ["Alphard", "u1"],
+    ["u1", "Lambda"],
+    ["Lambda", "My"],
+    ["My", "Ny"],
+    ["Ny", "Xi"],
+    ["Xi", "Beta"],
+    ["Beta", "Gamma"],
+    ["Gamma", "Pi"],
+]
+
+[[asterism]]
+name = "Libra"
+stars = [
+    { name = "Upsilon", ra = 234.256083, dec = -28.135083 },
+    { name = "Gamma", ra = 233.881417, dec = -14.789556 },
+    { name = "Beta", ra = 229.251958, dec = -9.382861 },
+    { name = "Zubenelgenubi", ra = 222.719917, dec = -16.041611 },
+    { name = "Sigma", ra = 226.017750, dec = -25.281861 },
+]
+lines = [
+    ["Upsilon", "Gamma"],
+    ["Gamma", "Beta"],
+    ["Beta", "Zubenelgenubi"],
+    ["Zubenelgenubi", "Gamma"],
+    ["Zubenelgenubi", "Sigma"],
+]
+
+[[asterism]]
+name = "Phoenix"
+stars = [
+    { name = "Ankaa", ra = 6.570292, dec = -42.305111 },
+    { name = "Epsilon", ra = 2.352250, dec = -45.747000 },
+    { name = "Beta", ra = 16.521292, dec = -46.718500 },
+    { name = "Gamma", ra = 22.091250, dec = -43.317722 },
+    { name = "Delta", ra = 22.812083, dec = -49.073083 },
+    { name = "Zeta", ra = 17.096083, dec = -55.245833 },
+]
+lines = [
+    ["Ankaa", "Epsilon"],
+    ["Epsilon", "Beta"],
+    ["Beta", "Ankaa"],
+    ["Beta", "Gamma"],
+    ["Gamma", "Delta"],
+    ["Delta", "Zeta"],
+    ["Zeta", "Beta"],
+]
+
+[[asterism]]
+name = "Sagittarius"
+stars = [
+    { name = "Kaus Australis", ra = 276.042993, dec = -34.383462 },
+    { name = "Nunki", ra = 283.816360, dec = -26.296724 },
+    { name = "Tau", ra = 286.735167, dec = -27.669806 },
+    { name = "Zeta", ra = 285.653000, dec = -29.880111 },
+    { name = "Phi", ra = 281.413958, dec = -26.990778 },
+    { name = "Lambda", ra = 276.992792, dec = -25.421250 },
+    { name = "Delta", ra = 275.248417, dec = -29.828028 },
+    { name = "Gamma", ra = 271.452167, dec = -30.423639 },
+]
+lines = [
+    ["Kaus Australis", "Zeta"],
+    ["Kaus Australis", "Delta"],
+    ["Kaus Australis", "Gamma"],
+    ["Nunki", "Tau"],
+    ["Nunki", "Phi"],
+    ["Tau", "Zeta"],
+    ["Zeta", "Phi"],
+    ["Phi", "Lambda"],
+    ["Phi", "Delta"],
+    ["Lambda", "Delta"],
+    ["Delta", "Gamma"],
+]
+
+[[asterism]]
+name = "Triangulum Astrale"
+stars = [
+    { name = "Atria", ra = 252.166125, dec = -69.027639 },
+    { name = "Beta", ra = 238.786708, dec = -63.429750 },
+    { name = "Gamma", ra = 229.727875, dec = -68.679472 },
+]
+lines = [
+    ["Atria", "Beta"],
+    ["Beta", "Gamma"],
+    ["Gamma", "Atria"],
+]
+
+[[asterism]]
+name = "Ursa Minor"
+stars = [
+    { name = "Polaris", ra = 37.946167, dec = 89.264139 },
+    { name = "Delta", ra = 263.053750, dec = 86.586333 },
+    { name = "Epsilon", ra = 251.492333, dec = 82.037250 },
+    { name = "Zeta", ra = 236.014417, dec = 77.794500 },
+    { name = "Eta", ra = 244.377083, dec = 75.754694 },
+    { name = "Gamma", ra = 230.182292, dec = 71.833972 },
+    { name = "Kochab", ra = 222.676667, dec = 74.155472 },
+]
+lines = [
+    ["Polaris", "Delta"],
+    ["Delta", "Epsilon"],
+    ["Epsilon", "Zeta"],
+    ["Zeta", "Eta"],
+    ["Eta", "Gamma"],
+    ["Gamma", "Kochab"],
+    ["Kochab", "Zeta"],
+]
+
+[[asterism]]
+name = "Vela"
+stars = [
+    { name = "Suhail", ra = 136.999083, dec = -43.432611 },
+    { name = "Gamma", ra = 122.383167, dec = -47.336611 },
+    { name = "Delta", ra = 131.175833, dec = -54.708556 },
+    { name = "Phi", ra = 149.215625, dec = -54.567806 },
+    { name = "My", ra = 161.692167, dec = -49.420139 },
+    { name = "q", ra = 153.684458, dec = -42.122056 },
+    { name = "Psi", ra = 142.675458, dec = -40.466889 },
+]
+lines = [
+    ["Suhail", "Gamma"],
+    ["Gamma", "Delta"],
+    ["Delta", "Phi"],
+    ["Phi", "My"],
+    ["My", "q"],
+    ["q", "Psi"],
+    ["Psi", "Suhail"],
+]

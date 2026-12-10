@@ -73,6 +73,14 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual([b.name for b in self.definitions.bodies if b.used],
                          ["Sun", "Venus", "Moon", "Mars", "Jupiter", "Saturn"])
 
+    def test_asterisms(self):
+        orion = next(a for a in self.definitions.asterisms if a.name == "Orion")
+        mintaka = next(s for s in orion.stars if s.name == "Mintaka")
+        self.assertEqual(len(self.definitions.asterisms), 36)
+        # The model's zero degrees taken with the sign it means: -0 deg 17' 57"
+        self.assertAlmostEqual(mintaka.dec, -0.299095, places=6)
+        self.assertEqual(orion.lines[0], (0, 1))
+
 
 class BrokenDefinitions(unittest.TestCase):
     """A copy of the definitions with one thing broken: loading it must fail, naming the problem."""
@@ -191,6 +199,18 @@ class BrokenDefinitions(unittest.TestCase):
     def test_128_stars_do_not(self):
         self.add_stars(128 - len(load(self.root).stars))
         self.assert_refused("at most 127")
+
+    def test_asterism_line_to_no_star(self):
+        self.replace("decisions/asterisms.toml", '["Betelgeuse", "Bellatrix"]', '["Betelgeuse", "Bellatrixx"]')
+        self.assert_refused("does not join two of its stars")
+
+    def test_asterism_star_twice(self):
+        self.replace("decisions/asterisms.toml", 'name = "Bellatrix", ra', 'name = "Betelgeuse", ra')
+        self.assert_refused("given twice")
+
+    def test_asterism_star_not_a_direction(self):
+        self.replace("decisions/asterisms.toml", "dec = 7.407064", "dec = 97.407064")
+        self.assert_refused("is not a direction")
 
     def test_unknown_model(self):
         self.replace("decisions/stars.toml", 'model = "alpha_centauri"', 'model = "beta_centauri"')
