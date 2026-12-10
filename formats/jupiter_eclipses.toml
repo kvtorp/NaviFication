@@ -1,7 +1,7 @@
 # The eclipses of Jupiter's four large moons, in the order they are seen: each moment a moon goes out in the planet's
 # shadow, or comes back. They are seen at the same moment from everywhere on Earth, so they tell the time to a navigator
-# who knows neither the time nor the place. Those hidden behind the planet itself are left out; those in daylight are
-# not, as that depends on the place. What "goes out" means, and the moons, are in decisions/eclipses.toml.
+# who knows neither the time nor the place. Those too close to the planet or to the Sun to be seen from anywhere are left
+# out; those in daylight are not, as that depends on the place. What "goes out" means, and the moons, are in decisions/eclipses.toml.
 #
 # before and after are maps of the moons, to find the one: eight places in a row, the high bit the farthest east, four
 # on either side of the planet. 01101100 then 01100100 is " .. o..  " then " .. o .  ": of the two close in to the west,

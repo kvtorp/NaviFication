@@ -3,6 +3,9 @@
 # light: a moon does not go out at once, but fades for minutes as it sinks into the shadow. The moment in the calendar
 #   is when this part of its light is left, going out or coming back: where binoculars lose it or find it. Of a moon of
 #   magnitude 5, 0.05 leaves magnitude 8.3. A moon that never fades so far is not in the calendar.
+# limb_least: arcseconds. Closer than this to the planet's edge, the moon is lost in its glare. Around opposition, with
+#   the planet's shadow straight behind it, hardly any is farther out; at quadrature, 90 degrees from the Sun, most are.
+# sun_least: degrees. Closer than this to the Sun, the planet is lost in the twilight.
 # kernel: the key in sources.toml of the moons' kernel. Jupiter's system barycentre itself comes from the planets'
 #   kernel (generation.toml).
 # sun_radius, and equatorial_radius and polar_radius of the planet: km. The planet's are of its 1 bar level.
@@ -14,6 +17,8 @@
 
 kernel = "jup365"
 light = 0.05
+limb_least = 10.0
+sun_least = 20.0
 map_edges = [4.0, 8.0, 15.0]
 sun_radius = 695700.0
 barycentre = 5

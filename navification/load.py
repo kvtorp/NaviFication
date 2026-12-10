@@ -185,6 +185,8 @@ class Eclipses:
     """How the eclipses of Jupiter's moons are found."""
     kernel: str             # the source key of the moons' kernel
     light: float            # the part of a moon's light left when it goes out or comes back
+    limb_least: float       # arcseconds from the planet's edge, and degrees from the Sun: closer, it is not seen
+    sun_least: float
     sun_radius: float       # km, as the planet's
     barycentre: int         # NAIF ids
     planet: int
@@ -676,7 +678,8 @@ def load_eclipses(root, formats, sources, problems):
         problems.append(f"{where}: the moons' numbers do not run 1, 2, 3 ... in order, up to {most} at most, as the "
                         f"event's moon_bits hold")
 
-    return Eclipses(data.get("kernel", ""), light, positive(data, "sun_radius", "sun_radius"),
+    return Eclipses(data.get("kernel", ""), light, positive(data, "limb_least", "limb_least"),
+                    positive(data, "sun_least", "sun_least"), positive(data, "sun_radius", "sun_radius"),
                     data.get("barycentre", 0), data.get("planet", 0),
                     positive(data, "equatorial_radius", "equatorial_radius"),
                     positive(data, "polar_radius", "polar_radius"),

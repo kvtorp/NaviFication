@@ -225,6 +225,11 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("decisions/eclipses.toml", "light = 0.05", "light = 1.5")
         self.assert_refused("is not a part of the moon's light")
 
+    def test_eclipse_limit_left_out(self):
+        self.replace("decisions/eclipses.toml", "limb_least = 10.0
+", "")
+        self.assert_refused("limb_least None is not a positive number")
+
     def test_eclipse_map_edges_out_of_order(self):
         self.replace("decisions/eclipses.toml", "[4.0, 8.0, 15.0]", "[4.0, 15.0, 8.0]")
         self.assert_refused("are not three distances")
