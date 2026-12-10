@@ -173,6 +173,29 @@ class Asterism:
 
 
 @dataclass(frozen=True)
+class JupiterMoon:
+    number: int             # in an event's moon_bits
+    name: str
+    target: int             # NAIF id
+    radius: float           # km
+
+
+@dataclass(frozen=True)
+class Eclipses:
+    """How the eclipses of Jupiter's moons are found."""
+    kernel: str             # the source key of the moons' kernel
+    light: float            # the part of a moon's light left when it goes out or comes back
+    sun_radius: float       # km, as the planet's
+    barycentre: int         # NAIF ids
+    planet: int
+    equatorial_radius: float
+    polar_radius: float
+    pole_ra: float          # degrees, J2000
+    pole_dec: float
+    moons: tuple            # of JupiterMoon
+
+
+@dataclass(frozen=True)
 class DataSet:
     name: str
     planets_start: str      # ISO date, 1 January
@@ -213,6 +236,7 @@ class Definitions:
     checks: Checks
     revision: str = field(default="")
     asterisms: tuple = field(default=())
+    eclipses: Eclipses = field(default=None)
 
     def file_type(self, name):
         return next((t for t in self.file_types if t.name == name), None)
@@ -612,6 +636,47 @@ def load_asterisms(root, problems):
     return tuple(asterisms)
 
 
+def load_eclipses(root, formats, sources, problems):
+    where = "decisions/eclipses.toml"
+    data = read_toml(os.path.join(root, "decisions", "eclipses.toml"), problems)
+    layout = formats.get("jupiter_eclipses")
+    most = layout.constants.get("moon_bits", 0) if layout else 0
+
+    def positive(table, key, name):
+        value = table.get(key)
+        sound = isinstance(value, (int, float)) and value > 0
+
+        if not sound:
+            problems.append(f"{where}: {name} {value!r} is not a positive number")
+
+        return float(value) if sound else 1.0
+
+    if data.get("kernel") not in sources:
+        problems.append(f"{where}: kernel {data.get('kernel')!r} is not a source in sources.toml")
+
+    light = positive(data, "light", "light")
+
+    if not light < 1:
+        problems.append(f"{where}: light {light} is not a part of the moon's light, below 1")
+
+    if not all(isinstance(data.get(key), (int, float)) for key in ("pole_ra", "pole_dec")):
+        problems.append(f"{where}: pole_ra and pole_dec are not a direction")
+
+    moons = tuple(JupiterMoon(entry.get("number", 0), entry.get("name", ""), entry.get("target", 0),
+                              positive(entry, "radius", f"{entry.get('name', 'a moon')}: radius"))
+                  for entry in data.get("moon", []))
+
+    if [m.number for m in moons] != list(range(1, len(moons) + 1)) or len(moons) > most:
+        problems.append(f"{where}: the moons' numbers do not run 1, 2, 3 ... in order, up to {most} at most, as the "
+                        f"event's moon_bits hold")
+
+    return Eclipses(data.get("kernel", ""), light, positive(data, "sun_radius", "sun_radius"),
+                    data.get("barycentre", 0), data.get("planet", 0),
+                    positive(data, "equatorial_radius", "equatorial_radius"),
+                    positive(data, "polar_radius", "polar_radius"),
+                    data.get("pole_ra", 0.0), data.get("pole_dec", 0.0), moons)
+
+
 def load_generation(root, formats, sources, problems):
     data = read_toml(os.path.join(root, "decisions", "generation.toml"), problems)
     positions = formats.get("star_positions")
@@ -739,12 +804,13 @@ def load(root=ROOT):
     stars = load_stars(root, formats, problems)
     data_sets, kernel, checks = load_generation(root, formats, sources, problems)
     asterisms = load_asterisms(root, problems)
+    eclipses = load_eclipses(root, formats, sources, problems)
 
     if problems:
         raise DefinitionError(problems)
 
     return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources, checks,
-                       revision_of(root), asterisms)
+                       revision_of(root), asterisms, eclipses)
 
 
 if __name__ == "__main__":
@@ -752,7 +818,7 @@ if __name__ == "__main__":
     print(f"NaviFication at {loaded.revision or 'no commit'}: {len(loaded.file_types)} file types "
           f"({len(loaded.retired)} retired), {len(loaded.formats)} formats, {len(loaded.bodies)} bodies, "
           f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources, "
-          f"{len(loaded.asterisms)} asterisms")
+          f"{len(loaded.asterisms)} asterisms, {len(loaded.eclipses.moons)} moons of Jupiter")
 
     for loaded_format in loaded.formats.values():
         print(f"  {loaded_format.name}: type {loaded_format.file_type.id}, header {loaded_format.header.size} bytes, "

@@ -2,7 +2,7 @@
 # navification.fetch downloads each one into a local cache once, and refuses a file whose size or SHA-256 differs.
 # Which version of a source was used is therefore part of the definitions.
 #
-# The hashes are of the copies used for the card files of 2026-12-02.
+# The hashes are of the copies used for the card files of 2026-12-02, and of jup365 for the eclipses of 2026-12-11.
 
 [de440]
 file = "de440.bsp"
@@ -15,3 +15,10 @@ file = "hip_main.dat"
 url = "https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat"
 size = 53316318
 sha256 = "58ceabb104d647160d9437ce6e513a02a036bb4ad9f8879a5a22fd52943616e0"
+
+# Jupiter's moons. The large one: 1.1 GB
+[jup365]
+file = "jup365.bsp"
+url = "https://ssd.jpl.nasa.gov/ftp/eph/satellites/bsp/jup365.bsp"
+size = 1108796416
+sha256 = "73bc2e591e8b3860c3698d3cbf5ae341856a745931db699a17080d97210e0a88"

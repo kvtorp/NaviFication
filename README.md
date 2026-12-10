@@ -10,8 +10,8 @@ Nothing here runs on the device. It is what both projects agree on, written down
 |---|---|
 | `file_types.toml` | the registry of file type ids, the first byte of every file header: every file, shared or device-only, and the retired ids that can never be reused |
 | `formats/` | the layout of each shared file: header and record fields, key fields, and the index rule that places a record in its file |
-| `decisions/` | what the files hold: the solar system bodies and their numbers, the stars and their order, the data sets and their spans, and how far their data may stray (the checks) |
-| `sources.toml` | the source data (the JPL kernel, Hipparcos) by URL, size and SHA-256 |
+| `decisions/` | what the files hold: the solar system bodies and their numbers, the stars and their order, the data sets and their spans, what counts as an eclipse of Jupiter's moons, and how far their data may stray (the checks) |
+| `sources.toml` | the source data (the JPL kernels, Hipparcos) by URL, size and SHA-256 |
 | `navification/load.py` | the one reading of all of the above, with offsets, sizes and every rule checked |
 | `navification/fetch.py` | the source cache: downloads each source once, and uses it only if its hash matches |
 | `navification/models/` | the astronomy models a decision can name, such as the orbit of alpha Centauri A: used by the pipeline for the card files, and by NaviPuter for its test references, so the two agree |

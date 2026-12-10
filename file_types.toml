@@ -178,6 +178,14 @@ made_by = "device"
 storage = "medium"
 
 [[type]]
+id = 33
+name = "JUPITER_ECLIPSES"
+file = "eclipses.bin"
+made_by = "pipeline"
+storage = "master"
+format = "jupiter_eclipses"
+
+[[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"
 

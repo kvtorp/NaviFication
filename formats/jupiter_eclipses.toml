@@ -1,0 +1,26 @@
+# The eclipses of Jupiter's four large moons, in the order they are seen: each moment a moon goes out in the planet's
+# shadow, or comes back. They are seen at the same moment from everywhere on Earth, so they tell the time to a navigator
+# who knows neither the time nor the place. Those hidden behind the planet itself are left out; those in daylight are
+# not, as that depends on the place. What "goes out" means, and the moons, are in decisions/eclipses.toml.
+
+file_type = "JUPITER_ECLIPSES"
+
+[constants]
+moon_bits = 15                                          # of event: the moon, 1 Io to 4 Callisto
+reappears_bit = 16                                      # of event: set when it comes back, clear when it goes out
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "julian_start", type = "u32" },            # the span: Julian day number of the first day, noon to noon,
+    { name = "num_days", type = "u16" },                # and the days, so that none seen is told from none known
+    { name = "num_events", type = "u16" },
+]
+
+[record]
+fields = [
+    { name = "order", type = "u16", key = true },
+    { name = "julian_date", type = "f64", unit = "days" },  # UTC, when seen from the centre of the Earth
+    { name = "event", type = "u8" },
+]
+index = "order"

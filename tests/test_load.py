@@ -27,6 +27,7 @@ class RealDefinitions(unittest.TestCase):
             "solar_ephemeris": (9, 101),
             "waypoints": (25, 110),
             "observation_plan": (82, 23),
+            "jupiter_eclipses": (11, 13),
         })
 
     def test_coefficients_are_three_axes_of_eight(self):
@@ -44,6 +45,7 @@ class RealDefinitions(unittest.TestCase):
             "solar_ephemeris": [("day_offset", ["num_days"])],
             "waypoints": [],
             "observation_plan": [],
+            "jupiter_eclipses": [],
         })
 
     def test_header_copies(self):
@@ -80,6 +82,13 @@ class RealDefinitions(unittest.TestCase):
         # The model's zero degrees taken with the sign it means: -0 deg 17' 57"
         self.assertAlmostEqual(mintaka.dec, -0.299095, places=6)
         self.assertEqual(orion.lines[0], (0, 1))
+
+    def test_eclipses(self):
+        eclipses = self.definitions.eclipses
+        self.assertEqual([(m.number, m.name, m.target) for m in eclipses.moons],
+                         [(1, "Io", 501), (2, "Europa", 502), (3, "Ganymede", 503), (4, "Callisto", 504)])
+        self.assertEqual(self.definitions.formats["jupiter_eclipses"].constants,
+                         {"moon_bits": 15, "reappears_bit": 16})
 
 
 class BrokenDefinitions(unittest.TestCase):
@@ -211,6 +220,18 @@ class BrokenDefinitions(unittest.TestCase):
     def test_asterism_star_not_a_direction(self):
         self.replace("decisions/asterisms.toml", "dec = 7.407064", "dec = 97.407064")
         self.assert_refused("is not a direction")
+
+    def test_eclipse_light_all(self):
+        self.replace("decisions/eclipses.toml", "light = 0.05", "light = 1.5")
+        self.assert_refused("is not a part of the moon's light")
+
+    def test_eclipse_moons_out_of_order(self):
+        self.replace("decisions/eclipses.toml", "number = 2", "number = 5")
+        self.assert_refused("the moons' numbers do not run")
+
+    def test_eclipse_kernel_unknown(self):
+        self.replace("decisions/eclipses.toml", 'kernel = "jup365"', 'kernel = "jup999"')
+        self.assert_refused("is not a source")
 
     def test_unknown_model(self):
         self.replace("decisions/stars.toml", 'model = "alpha_centauri"', 'model = "beta_centauri"')

@@ -1,0 +1,45 @@
+# How the eclipses of Jupiter's moons are found (formats/jupiter_eclipses.toml). Their span is that of a set's planets.
+#
+# light: a moon does not go out at once, but fades for minutes as it sinks into the shadow. The moment in the calendar
+#   is when this part of its light is left, going out or coming back: where binoculars lose it or find it. Of a moon of
+#   magnitude 5, 0.05 leaves magnitude 8.3. A moon that never fades so far is not in the calendar.
+# kernel: the key in sources.toml of the moons' kernel. Jupiter's system barycentre itself comes from the planets'
+#   kernel (generation.toml).
+# sun_radius, and equatorial_radius and polar_radius of the planet: km. The planet's are of its 1 bar level.
+# pole_ra, pole_dec: the planet's north pole, degrees, J2000: it is flattened along it.
+# barycentre, planet, and each moon's target: NAIF ids; the planet and the moons from the barycentre.
+
+kernel = "jup365"
+light = 0.05
+sun_radius = 695700.0
+barycentre = 5
+planet = 599
+equatorial_radius = 71492.0
+polar_radius = 66854.0
+pole_ra = 268.056595
+pole_dec = 64.495303
+
+# number: the moon in an event's moon_bits, in the order out from the planet
+[[moon]]
+number = 1
+name = "Io"
+target = 501
+radius = 1821.6
+
+[[moon]]
+number = 2
+name = "Europa"
+target = 502
+radius = 1560.8
+
+[[moon]]
+number = 3
+name = "Ganymede"
+target = 503
+radius = 2631.2
+
+[[moon]]
+number = 4
+name = "Callisto"
+target = 504
+radius = 2410.3
