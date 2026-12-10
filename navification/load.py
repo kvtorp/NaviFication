@@ -192,6 +192,7 @@ class Eclipses:
     polar_radius: float
     pole_ra: float          # degrees, J2000
     pole_dec: float
+    map_edges: tuple        # the planet's radii, between the places of the map of the moons
     moons: tuple            # of JupiterMoon
 
 
@@ -659,6 +660,11 @@ def load_eclipses(root, formats, sources, problems):
     if not light < 1:
         problems.append(f"{where}: light {light} is not a part of the moon's light, below 1")
 
+    edges = tuple(data.get("map_edges", ()))
+
+    if len(edges) != 3 or list(edges) != sorted(set(edges)) or not edges[0] > 0:
+        problems.append(f"{where}: map_edges {list(edges)} are not three distances, each farther than the last")
+
     if not all(isinstance(data.get(key), (int, float)) for key in ("pole_ra", "pole_dec")):
         problems.append(f"{where}: pole_ra and pole_dec are not a direction")
 
@@ -674,7 +680,7 @@ def load_eclipses(root, formats, sources, problems):
                     data.get("barycentre", 0), data.get("planet", 0),
                     positive(data, "equatorial_radius", "equatorial_radius"),
                     positive(data, "polar_radius", "polar_radius"),
-                    data.get("pole_ra", 0.0), data.get("pole_dec", 0.0), moons)
+                    data.get("pole_ra", 0.0), data.get("pole_dec", 0.0), edges, moons)
 
 
 def load_generation(root, formats, sources, problems):

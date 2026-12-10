@@ -27,7 +27,7 @@ class RealDefinitions(unittest.TestCase):
             "solar_ephemeris": (9, 101),
             "waypoints": (25, 110),
             "observation_plan": (82, 23),
-            "jupiter_eclipses": (11, 13),
+            "jupiter_eclipses": (11, 15),
         })
 
     def test_coefficients_are_three_axes_of_eight(self):
@@ -224,6 +224,10 @@ class BrokenDefinitions(unittest.TestCase):
     def test_eclipse_light_all(self):
         self.replace("decisions/eclipses.toml", "light = 0.05", "light = 1.5")
         self.assert_refused("is not a part of the moon's light")
+
+    def test_eclipse_map_edges_out_of_order(self):
+        self.replace("decisions/eclipses.toml", "[4.0, 8.0, 15.0]", "[4.0, 15.0, 8.0]")
+        self.assert_refused("are not three distances")
 
     def test_eclipse_moons_out_of_order(self):
         self.replace("decisions/eclipses.toml", "number = 2", "number = 5")

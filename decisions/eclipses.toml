@@ -6,11 +6,15 @@
 # kernel: the key in sources.toml of the moons' kernel. Jupiter's system barycentre itself comes from the planets'
 #   kernel (generation.toml).
 # sun_radius, and equatorial_radius and polar_radius of the planet: km. The planet's are of its 1 bar level.
+# map_edges: where the places of the map of the moons meet, the planet's radii from its centre: the first place is
+#   within the first, the fourth beyond the third. Io goes out to 6, Europa 9, Ganymede 15, Callisto 26. A place holds
+#   one moon: others make way, in their order.
 # pole_ra, pole_dec: the planet's north pole, degrees, J2000: it is flattened along it.
 # barycentre, planet, and each moon's target: NAIF ids; the planet and the moons from the barycentre.
 
 kernel = "jup365"
 light = 0.05
+map_edges = [4.0, 8.0, 15.0]
 sun_radius = 695700.0
 barycentre = 5
 planet = 599

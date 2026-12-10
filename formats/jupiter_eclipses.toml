@@ -2,6 +2,11 @@
 # shadow, or comes back. They are seen at the same moment from everywhere on Earth, so they tell the time to a navigator
 # who knows neither the time nor the place. Those hidden behind the planet itself are left out; those in daylight are
 # not, as that depends on the place. What "goes out" means, and the moons, are in decisions/eclipses.toml.
+#
+# before and after are maps of the moons, to find the one: eight places in a row, the high bit the farthest east, four
+# on either side of the planet. 01101100 then 01100100 is " .. o..  " then " .. o .  ": of the two close in to the west,
+# the inner one goes out. The two differ in that one bit. East is left for an observer who has north up. A moon that
+# is dark, or in front of the planet or behind it, is not in the map.
 
 file_type = "JUPITER_ECLIPSES"
 
@@ -22,5 +27,7 @@ fields = [
     { name = "order", type = "u16", key = true },
     { name = "julian_date", type = "f64", unit = "days" },  # UTC, when seen from the centre of the Earth
     { name = "event", type = "u8" },
+    { name = "before", type = "u8" },
+    { name = "after", type = "u8" },
 ]
 index = "order"
