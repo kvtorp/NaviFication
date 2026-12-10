@@ -226,8 +226,7 @@ class BrokenDefinitions(unittest.TestCase):
         self.assert_refused("is not a part of the moon's light")
 
     def test_eclipse_limit_left_out(self):
-        self.replace("decisions/eclipses.toml", "limb_least = 10.0
-", "")
+        self.replace("decisions/eclipses.toml", "limb_least = 10.0\n", "")
         self.assert_refused("limb_least None is not a positive number")
 
     def test_eclipse_map_edges_out_of_order(self):
