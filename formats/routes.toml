@@ -1,0 +1,43 @@
+# Routes: ordered lists of waypoints to sail, several in one file (NaviPuter info/routes.md). Made on the device, the
+# navigator's own. Two kinds of line in one layout: a route line, and a point line for each point of a route, the
+# points of a route a doubly linked list, so that a point is inserted between two others with no lines moved. A point
+# names its waypoint by its number in the main waypoint file. Every line carries its slot; a point also its route's.
+
+file_type = "ROUTES"
+
+# The last three fields are the write mark of the device's own files (NaviPuter records.h, MarkedHeader): the device
+# and boot of the last write, in the ten bytes before the checksum
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_slots", type = "u32" },                   # slots in the file, the free ones included
+    { name = "num_free", type = "u32" },                    # slots of kind 0, free for the next line
+    { name = "next_number", type = "u32" },                 # the number the next route made gets, R<number>
+    { name = "write_mark_device_high", type = "u16" },
+    { name = "write_mark_device_low", type = "u32" },
+    { name = "write_mark_boot", type = "u32" },
+]
+
+# NONE, 0xFFFFFFFF, for a link to nothing
+[record]
+fields = [
+    { name = "slot", type = "u32", key = true },
+    { name = "kind", type = "u8" },                         # 0 a free slot, 1 a route, 2 a point
+    { name = "route", type = "u32" },                       # route: its number; point: the slot of its route
+    { name = "previous", type = "u32" },                    # route: the first point's slot; point: the one before
+    { name = "next", type = "u32" },                        # route: the last point's slot; point: the one after
+    { name = "waypoint", type = "u32" },                    # route: the slot of the point heading for when followed;
+                                                            # point: the waypoint's number
+    { name = "count", type = "u32" },                       # route: its points
+    { name = "name", type = "ascii[16]" },                  # route: its name
+    { name = "active", type = "u8" },                       # route: 1 if followed, at most one route
+    { name = "creator_device_high", type = "u16" },         # route: the device that made it, its boot then, and the
+    { name = "creator_device_low", type = "u32" },          # count of routes made in that boot: the same route on
+    { name = "creator_boot", type = "u32" },                # every device
+    { name = "creator_sequence", type = "u16" },
+    { name = "version", type = "u32" },                     # route: raised at every change of it or its points
+    { name = "changed_device_high", type = "u16" },         # route: the device and boot of the last change
+    { name = "changed_device_low", type = "u32" },
+    { name = "changed_boot", type = "u32" },
+]
+index = "slot"

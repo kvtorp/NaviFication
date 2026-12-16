@@ -25,7 +25,8 @@ class RealDefinitions(unittest.TestCase):
             "star_positions": (9, 20),
             "solar_catalogue": (4, 20),
             "solar_ephemeris": (9, 101),
-            "waypoints": (25, 110),
+            "waypoints": (25, 111),
+            "routes": (25, 70),
             "observation_plan": (82, 23),
             "jupiter_eclipses": (11, 15),
         })
@@ -44,6 +45,7 @@ class RealDefinitions(unittest.TestCase):
             "solar_catalogue": [],
             "solar_ephemeris": [("day_offset", ["num_days"])],
             "waypoints": [],
+            "routes": [],
             "observation_plan": [],
             "jupiter_eclipses": [],
         })

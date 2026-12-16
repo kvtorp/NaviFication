@@ -29,6 +29,7 @@ fields = [
     { name = "location", type = "f64[3]" },                 # earth-fixed geocentric unit vector
     { name = "provenance", type = "u8" },                   # typed in, from a fix, from the origin, merged
     { name = "deleted", type = "u8" },                      # 1: deleted, the slot free
+    { name = "route_only", type = "u8" },                   # 1: lives only for the routes that hold it
     { name = "creator_device_high", type = "u16" },         # the device that made it, its boot then, and the count
     { name = "creator_device_low", type = "u32" },          # of waypoints made in that boot: the same waypoint on
     { name = "creator_boot", type = "u32" },                # every device
