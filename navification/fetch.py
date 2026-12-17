@@ -13,12 +13,14 @@ From the command line:
 
 The cache is NAVIFICATION_CACHE if set, else .navification/cache in the home folder. Standard library only.
 
-A snapshot (a source with a collection) is OpenStreetMap as the Overpass API gave it on the day: it cannot be downloaded
-again, as the map changes. --snapshot asks Overpass for the collection's places in the tiles of the bounding box of its
-area that the area reaches into, tile by tile, and writes them as canonical JSON, every element sorted, so that the
-same map gives the same bytes. If they are the bytes recorded, the snapshot goes into the cache; if not, it is kept
-beside them under the day's name, and the lines to record it in sources.toml are printed. The map is OpenStreetMap's,
-under the ODbL: see sources.toml.
+A snapshot (a source with a collection) is OpenStreetMap as it was on the day: it cannot be downloaded again, as the
+map changes. --snapshot asks QLever, the University of Freiburg's SPARQL engine over the whole planet, for every
+element of the collection's kinds, keeps those whose centre lies in the bounding box of its area, and writes them as
+canonical JSON, every element sorted, so that the same map gives the same bytes. The whole planet takes seconds, as
+QLever holds it indexed; Overpass, tile by tile, took two hours on a good night, and is overloaded since. If they are
+the bytes recorded, the snapshot goes into the cache; if not, it is kept beside them under the day's name, and the
+lines to record it in sources.toml are printed, with the date of the map QLever holds. The map is OpenStreetMap's,
+under the ODbL: see sources.toml. Never a server in Russia, by the project's choice: none is needed.
 """
 
 import datetime
@@ -36,11 +38,19 @@ from navification.load import load
 
 CHUNK = 1 << 20
 
-# A snapshot's tiles: degrees on a side, the time Overpass is given for each, and the tries before giving up
-SNAPSHOT_TILE = 3
-SNAPSHOT_TIMEOUT = 180
-SNAPSHOT_TRIES = 8
+# A snapshot's queries: the time QLever is given, the tries before giving up, and who asks
+SNAPSHOT_TIMEOUT = 300
+SNAPSHOT_TRIES = 4
 SNAPSHOT_AGENT = "NaviFication/1 (open data for a navigation instrument)"
+
+# OpenStreetMap in osm2rdf's RDF, as QLever holds it: an element is <https://www.openstreetmap.org/node/ID>, a tag a
+# predicate under TAG_KEY, the key percent-encoded where it must be
+TAG_KEY = "https://www.openstreetmap.org/wiki/Key:"
+ELEMENT = "https://www.openstreetmap.org/"
+SPARQL_PREFIXES = ("PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:> "
+                   "PREFIX geo: <http://www.opengis.net/ont/geosparql#> "
+                   "PREFIX geof: <http://www.opengis.net/def/function/geosparql/> ")
+POSITION_DECIMALS = 7       # OpenStreetMap's own precision, about a centimetre
 
 
 class SourceError(Exception):
@@ -142,62 +152,83 @@ def seed(key, path, definitions=None):
     return place(fill(folder, source, copy), source, os.path.join(folder, source.file))
 
 
-def overpass_query(collection, south, west, north, east):
-    """The Overpass query for a collection's places within a box: its seamark types, and its structures if taken."""
-    box = f"{south:.6g},{west:.6g},{north:.6g},{east:.6g}"
-    # One exact match per kind: a regular expression makes Overpass look at every value of the key
-    parts = [f'nwr["seamark:type"="{kind}"]({box});' for kind in collection.seamark_types]
+def selection(collection):
+    """The SPARQL pattern of a collection's elements: its seamark types, and its structures if taken."""
+    kinds = [f'{{ ?o osmkey:seamark:type "{kind}" }}' for kind in collection.seamark_types]
 
     if collection.structures:
-        parts.append(f'nwr["man_made"="lighthouse"]({box});')
+        kinds.append('{ ?o osmkey:man_made "lighthouse" }')
 
-    return f"[out:json][timeout:{SNAPSHOT_TIMEOUT}];({''.join(parts)});out tags center;"
+    return " UNION ".join(kinds)
 
 
-def overpass(url, query):
-    """Overpass's answer to a query, tried again while the server is busy."""
-    request = urllib.request.Request(url, data=urllib.parse.urlencode({"data": query}).encode(),
-                                     headers={"User-Agent": SNAPSHOT_AGENT})
+def qlever(url, query):
+    """QLever's rows for a SELECT query, tried again while the server is busy."""
+    request = urllib.request.Request(url, data=urllib.parse.urlencode({"query": query}).encode(),
+                                     headers={"User-Agent": SNAPSHOT_AGENT,
+                                              "Accept": "application/sparql-results+json"})
 
     for attempt in range(SNAPSHOT_TRIES):
         try:
-            with urllib.request.urlopen(request, timeout=SNAPSHOT_TIMEOUT + 60) as response:
-                return json.load(response)
-        except (OSError, ValueError) as error:
-            print(f"  Overpass busy ({error}), again in {30 * (attempt + 1)} s", file=sys.stderr)
+            with urllib.request.urlopen(request, timeout=SNAPSHOT_TIMEOUT) as response:
+                return json.load(response)["results"]["bindings"]
+        except (OSError, ValueError, KeyError) as error:
+            print(f"  QLever busy ({error}), again in {30 * (attempt + 1)} s", file=sys.stderr)
             time.sleep(30 * (attempt + 1))
 
-    raise SourceError("Overpass did not answer")
+    raise SourceError("QLever did not answer")
+
+
+def map_date(url):
+    """What QLever says of the map it holds: the planet file and the updates until when."""
+    request = urllib.request.Request(url + "?cmd=stats", headers={"User-Agent": SNAPSHOT_AGENT})
+
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.load(response).get("name-index", "unknown")
+
+
+def element_of(iri):
+    """(type, id) of an element's IRI, as https://www.openstreetmap.org/way/30238329."""
+    kind, number = iri[len(ELEMENT):].split("/")
+    return kind, int(number)
+
+
+def centre_of(wkt):
+    """(latitude, longitude) of a WKT point, which gives longitude first."""
+    longitude, latitude = wkt[wkt.index("(") + 1:wkt.index(")")].split()
+    return round(float(latitude), POSITION_DECIMALS), round(float(longitude), POSITION_DECIMALS)
 
 
 def snapshot_elements(url, collection):
-    """Every element of the collection's kinds in the bounding box of its area, tile by tile, each once."""
+    """
+    Every element of the collection's kinds whose centre lies in the bounding box of its area, with its tags. The
+    centre is the centroid of the element's geometry: a node's own position, the middle of a building's outline.
+    """
     latitudes = [c[0] for c in collection.area]
     longitudes = [c[1] for c in collection.area]
     south, north, west, east = min(latitudes), max(latitudes), min(longitudes), max(longitudes)
+    pattern = selection(collection)
+    centres = qlever(url, SPARQL_PREFIXES + f"SELECT DISTINCT ?o ?c WHERE {{ {pattern} ?o geo:hasGeometry ?g . "
+                                            f"?g geo:asWKT ?w . BIND(geof:centroid(?w) AS ?c) }}")
     elements = {}
-    tile_south = south
 
-    while tile_south < north:
-        tile_west = west
+    for row in centres:
+        latitude, longitude = centre_of(row["c"]["value"])
 
-        while tile_west < east:
-            tile = (tile_south, tile_west, min(tile_south + SNAPSHOT_TILE, north), min(tile_west + SNAPSHOT_TILE, east))
-            tile_west += SNAPSHOT_TILE
+        if south <= latitude <= north and west <= longitude <= east:
+            kind, number = element_of(row["o"]["value"])
+            elements[(kind, number)] = {"type": kind, "id": number, "lat": latitude, "lon": longitude, "tags": {}}
 
-            # Only the tiles the area reaches into: the rest of the box is desert and mountains
-            if not collection.meets(*tile):
-                continue
+    tags = qlever(url, SPARQL_PREFIXES + f"SELECT DISTINCT ?o ?k ?v WHERE {{ {pattern} ?o ?k ?v . "
+                                         f'FILTER(STRSTARTS(STR(?k), "{TAG_KEY}")) }}')
 
-            answer = overpass(url, overpass_query(collection, *tile))
+    for row in tags:
+        element = elements.get(element_of(row["o"]["value"]))
 
-            for element in answer.get("elements", []):
-                elements[(element["type"], element["id"])] = element
+        if element is not None:
+            element["tags"][urllib.parse.unquote(row["k"]["value"][len(TAG_KEY):])] = row["v"]["value"]
 
-            print(f"  {tuple(round(v, 6) for v in tile)}: {len(answer.get('elements', []))}", file=sys.stderr)
-
-        tile_south += SNAPSHOT_TILE
-
+    print(f"  {len(centres)} elements on the planet, {len(elements)} in the box", file=sys.stderr)
     return [elements[k] for k in sorted(elements)]
 
 
@@ -206,9 +237,8 @@ def canonical(elements):
     lines = []
 
     for element in elements:
-        centre = element.get("center", {})
-        kept = {"type": element["type"], "id": element["id"], "lat": element.get("lat", centre.get("lat")),
-                "lon": element.get("lon", centre.get("lon")), "tags": element.get("tags", {})}
+        kept = {"type": element["type"], "id": element["id"], "lat": element["lat"], "lon": element["lon"],
+                "tags": element["tags"]}
         lines.append(json.dumps(kept, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
 
     return ("[\n" + ",\n".join(lines) + "\n]\n").encode("utf-8")
@@ -234,7 +264,7 @@ def take_snapshot(key, definitions=None):
     else:
         name = f"osm-{collection.name.replace('_', '-')}-{datetime.date.today().isoformat()}.json"
         target = os.path.join(folder, name)
-        print(f"{key}: a new snapshot. To use it, record in sources.toml:\n"
+        print(f"{key}: a new snapshot of {map_date(source.url)}. To use it, record in sources.toml:\n"
               f'file = "{os.path.basename(target)}"\nsize = {len(data)}\nsha256 = "{sha256}"')
 
     with open(target + ".part", "wb") as out:
