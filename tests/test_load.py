@@ -117,6 +117,8 @@ class RealDefinitions(unittest.TestCase):
         self.assertIn("Faro", lights.name_words)
         self.assertIn("de", lights.filler_words)
         self.assertIn("Cabo", lights.place_words)
+        self.assertIn("name:en", lights.index_names)
+        self.assertNotIn("name:pl", lights.index_names)
         source = self.definitions.sources[lights.source]
         self.assertEqual((source.collection, source.size, source.sha256), ("lights", 0, ""))
 
@@ -307,6 +309,10 @@ class BrokenDefinitions(unittest.TestCase):
     def test_snapshot_with_a_hash(self):
         self.replace("sources.toml", 'collection = "lights"', 'collection = "lights"\nsize = 5')
         self.assert_refused("is a snapshot, taken afresh")
+
+    def test_shown_name_not_indexed(self):
+        self.replace("decisions/collections.toml", 'shown_name = ["seamark:name",', 'shown_name = ["name:pl", "seamark:name",')
+        self.assert_refused("not among the index_names")
 
     def test_place_word_of_two(self):
         self.replace("decisions/collections.toml", '"Cabo", "Cap",', '"Cabo de", "Cap",')
