@@ -5,6 +5,16 @@
 
 file_type = "WAYPOINTS"
 
+# Where a waypoint came from (the record's provenance), and the length of its description
+[constants]
+provenance_typed = 0                    # typed in by the navigator
+provenance_from_fix = 1
+provenance_from_origin = 2
+provenance_merged = 3                   # from another device's card
+provenance_calculated = 4               # a destination from a course and distance, a fix not converged
+provenance_collection = 5               # made by the pipeline, in a collection (decisions/collections.toml)
+description_length = 32
+
 # The last three fields are the write mark of the device's own files (NaviPuter records.h, MarkedHeader): the device
 # and boot of the last write, in the ten bytes before the checksum
 [header]
@@ -23,6 +33,8 @@ fields = [
     { name = "slot", type = "u32", key = true },
     { name = "number", type = "u32" },                      # shown as WP<number>; never reused in its file
     { name = "name", type = "ascii[16]" },
+    { name = "description", type = "ascii[description_length]" },  # what the name does not tell, such as a light's
+                                                                   # character; empty for the navigator's own
     { name = "location_hash", type = "ascii[16]" },         # empty until designed: nearby places share a prefix
     { name = "latitude", type = "f64", unit = "degrees" },  # geodetic
     { name = "longitude", type = "f64", unit = "degrees" },

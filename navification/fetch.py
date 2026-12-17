@@ -9,20 +9,37 @@ From the command line:
 
     python -m navification.fetch                      check every source in the cache, downloading what is missing
     python -m navification.fetch --seed de440 PATH    put a copy you already have into the cache, if it matches
+    python -m navification.fetch --snapshot KEY       take a new snapshot of OpenStreetMap for a collection
 
 The cache is NAVIFICATION_CACHE if set, else .navification/cache in the home folder. Standard library only.
+
+A snapshot (a source with a collection) is OpenStreetMap as the Overpass API gave it on the day: it cannot be downloaded
+again, as the map changes. --snapshot asks Overpass for the collection's places within the bounding box of its area,
+tile by tile, and writes them as canonical JSON, every element sorted, so that the same map gives the same bytes. If
+they are the bytes recorded, the snapshot goes into the cache; if not, it is kept beside them under the day's name, and
+the lines to record it in sources.toml are printed. The map is OpenStreetMap's, under the ODbL: see sources.toml.
 """
 
+import datetime
 import hashlib
+import json
 import os
 import shutil
 import sys
 import tempfile
+import time
+import urllib.parse
 import urllib.request
 
 from navification.load import load
 
 CHUNK = 1 << 20
+
+# A snapshot's tiles: degrees on a side, the time Overpass is given for each, and the tries before giving up
+SNAPSHOT_TILE = 6
+SNAPSHOT_TIMEOUT = 180
+SNAPSHOT_TRIES = 6
+SNAPSHOT_AGENT = "NaviFication/1 (open data for a navigation instrument)"
 
 
 class SourceError(Exception):
@@ -95,6 +112,10 @@ def source_path(key, definitions=None):
     if matches(target, source):
         return target
 
+    if source.collection:
+        raise SourceError(f"{key}: the snapshot {source.file} is not in the cache, and a snapshot cannot be downloaded "
+                          f"again. Seed it from a copy, or take a new one (--snapshot {key}) and record it")
+
     print(f"Downloading {source.key} from {source.url}", file=sys.stderr)
     return place(download(source, folder), source, target)
 
@@ -120,6 +141,105 @@ def seed(key, path, definitions=None):
     return place(fill(folder, source, copy), source, os.path.join(folder, source.file))
 
 
+def overpass_query(collection, south, west, north, east):
+    """The Overpass query for a collection's places within a box: its seamark types, and its structures if taken."""
+    box = f"{south},{west},{north},{east}"
+    parts = []
+
+    if collection.seamark_types:
+        kinds = "|".join(collection.seamark_types)
+        parts.append(f'nwr["seamark:type"~"^({kinds})$"]({box});')
+
+    if collection.structures:
+        parts.append(f'nwr["man_made"="lighthouse"]({box});')
+
+    return f"[out:json][timeout:{SNAPSHOT_TIMEOUT}];({''.join(parts)});out tags center;"
+
+
+def overpass(url, query):
+    """Overpass's answer to a query, tried again while the server is busy."""
+    request = urllib.request.Request(url, data=urllib.parse.urlencode({"data": query}).encode(),
+                                     headers={"User-Agent": SNAPSHOT_AGENT})
+
+    for attempt in range(SNAPSHOT_TRIES):
+        try:
+            with urllib.request.urlopen(request, timeout=SNAPSHOT_TIMEOUT + 60) as response:
+                return json.load(response)
+        except (OSError, ValueError) as error:
+            print(f"  Overpass busy ({error}), again in {30 * (attempt + 1)} s", file=sys.stderr)
+            time.sleep(30 * (attempt + 1))
+
+    raise SourceError("Overpass did not answer")
+
+
+def snapshot_elements(url, collection):
+    """Every element of the collection's kinds in the bounding box of its area, tile by tile, each once."""
+    latitudes = [c[0] for c in collection.area]
+    longitudes = [c[1] for c in collection.area]
+    south, north, west, east = min(latitudes), max(latitudes), min(longitudes), max(longitudes)
+    elements = {}
+    tile_south = south
+
+    while tile_south < north:
+        tile_west = west
+
+        while tile_west < east:
+            tile = (tile_south, tile_west, min(tile_south + SNAPSHOT_TILE, north), min(tile_west + SNAPSHOT_TILE, east))
+            answer = overpass(url, overpass_query(collection, *tile))
+
+            for element in answer.get("elements", []):
+                elements[(element["type"], element["id"])] = element
+
+            print(f"  {tile}: {len(answer.get('elements', []))}", file=sys.stderr)
+            tile_west += SNAPSHOT_TILE
+
+        tile_south += SNAPSHOT_TILE
+
+    return [elements[k] for k in sorted(elements)]
+
+
+def canonical(elements):
+    """The snapshot's bytes: each element with its type, id, position and tags, keys sorted, one element a line."""
+    lines = []
+
+    for element in elements:
+        centre = element.get("center", {})
+        kept = {"type": element["type"], "id": element["id"], "lat": element.get("lat", centre.get("lat")),
+                "lon": element.get("lon", centre.get("lon")), "tags": element.get("tags", {})}
+        lines.append(json.dumps(kept, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+
+    return ("[\n" + ",\n".join(lines) + "\n]\n").encode("utf-8")
+
+
+def take_snapshot(key, definitions=None):
+    """A new snapshot of the source's collection; into the cache if it is the one recorded, else beside it."""
+    definitions = definitions or load()
+    source = definitions.sources.get(key)
+
+    if source is None or not source.collection:
+        raise SourceError(f"{key} is not a snapshot in sources.toml")
+
+    collection = next(c for c in definitions.collections if c.name == source.collection)
+    data = canonical(snapshot_elements(source.url, collection))
+    folder = cache_folder()
+    os.makedirs(folder, exist_ok=True)
+    sha256 = hashlib.sha256(data).hexdigest()
+
+    if len(data) == source.size and sha256 == source.sha256:
+        target = os.path.join(folder, source.file)
+        print(f"{key}: the snapshot recorded, unchanged")
+    else:
+        target = os.path.join(folder, f"osm-{collection.name.replace('_', '-')}-{datetime.date.today().isoformat()}.json")
+        print(f"{key}: a new snapshot. To use it, record in sources.toml:\n"
+              f'file = "{os.path.basename(target)}"\nsize = {len(data)}\nsha256 = "{sha256}"')
+
+    with open(target + ".part", "wb") as out:
+        out.write(data)
+
+    os.replace(target + ".part", target)
+    return target
+
+
 def main(arguments):
     definitions = load()
 
@@ -127,11 +247,20 @@ def main(arguments):
         print(seed(arguments[1], arguments[2], definitions))
         return 0
 
+    if arguments[:1] == ["--snapshot"] and len(arguments) == 2:
+        print(take_snapshot(arguments[1], definitions))
+        return 0
+
     if arguments:
         print(__doc__)
         return 2
 
     for key in definitions.sources:
+        if definitions.sources[key].collection and not matches(os.path.join(cache_folder(), definitions.sources[key].file),
+                                                               definitions.sources[key]):
+            print(f"{key}: a snapshot not in the cache; seed it, or take a new one with --snapshot {key}")
+            continue
+
         print(f"{key}: {source_path(key, definitions)}")
 
     return 0

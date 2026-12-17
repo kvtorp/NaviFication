@@ -47,7 +47,7 @@ FILE_TYPE_FIELD = "file_type"
 SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 SCALAR_TYPE = re.compile(r"^(u8|u16|u24|u32|i8|i16|i32|f32|f64)((?:\[[A-Za-z0-9_]+\])*)$")
-ASCII_TYPE = re.compile(r"^ascii\[(\d+)\]$")
+ASCII_TYPE = re.compile(r"^ascii\[([A-Za-z0-9_]+)\]$")
 DIMENSION = re.compile(r"\[([A-Za-z0-9_]+)\]")
 
 
@@ -223,6 +223,23 @@ class Source:
     url: str
     size: int
     sha256: str
+    collection: str = ""    # a snapshot of OpenStreetMap for this collection, taken from the Overpass API at url
+
+
+@dataclass(frozen=True)
+class Collection:
+    """
+    A waypoint file the pipeline makes from open data, in the waypoints layout (decisions/collections.toml): the
+    places of a kind within an area, kept as a master on the data sets that carry it.
+    """
+    name: str
+    file: str               # its name on the card
+    source: str             # the key of its snapshot in sources.toml
+    sets: tuple             # the data sets that carry it
+    area: tuple             # (latitude, longitude) degrees, the corners of the polygon, in order
+    seamark_types: tuple    # OpenStreetMap seamark:type values taken
+    structures: bool        # man_made=lighthouse taken too, the building, with or without the light's tags
+    same_place: float       # metres: a building and a light nearer than this are one place
 
 
 @dataclass(frozen=True)
@@ -240,6 +257,7 @@ class Definitions:
     revision: str = field(default="")
     asterisms: tuple = field(default=())
     eclipses: Eclipses = field(default=None)
+    collections: tuple = field(default=())
 
     def file_type(self, name):
         return next((t for t in self.file_types if t.name == name), None)
@@ -323,7 +341,13 @@ def parse_type(text, constants, where, problems):
     ascii_match = ASCII_TYPE.match(text)
 
     if ascii_match:
-        return "ascii", (), int(ascii_match.group(1))
+        length = int(ascii_match.group(1)) if ascii_match.group(1).isdigit() else constants.get(ascii_match.group(1))
+
+        if not isinstance(length, int) or length < 1:
+            problems.append(f"{where}: ascii length {ascii_match.group(1)!r} is not a positive number or a constant")
+            return None
+
+        return "ascii", (), length
 
     scalar_match = SCALAR_TYPE.match(text)
 
@@ -751,7 +775,7 @@ def load_sources(root, problems):
 
     for key, entry in data.items():
         source = Source(key, entry.get("file", ""), entry.get("url", ""), entry.get("size", 0),
-                        entry.get("sha256", "").lower())
+                        entry.get("sha256", "").lower(), entry.get("collection", ""))
 
         if not source.file or not source.url:
             problems.append(f"sources.toml: {key} has no file or no url")
@@ -762,6 +786,59 @@ def load_sources(root, problems):
         sources[key] = source
 
     return sources
+
+
+# ************** Collections
+
+def load_collections(root, file_types, data_sets, sources, problems):
+    where = "decisions/collections.toml"
+    data = read_toml(os.path.join(root, "decisions", "collections.toml"), problems)
+    set_names = {s.name for s in data_sets}
+    type_files = {t.file for t in file_types}
+    collections = []
+
+    for entry in data.get("collection", []):
+        collection = Collection(entry.get("name", ""), entry.get("file", ""), entry.get("source", ""),
+                                tuple(entry.get("sets", [])), tuple(tuple(c) for c in entry.get("area", [])),
+                                tuple(entry.get("seamark_types", [])), bool(entry.get("structures", False)),
+                                entry.get("same_place", 0))
+        what = f"{where}: {collection.name or '(no name)'}"
+
+        if not SNAKE.match(collection.name):
+            problems.append(f"{what}: the name is not snake_case")
+
+        if not re.match(r"^[a-z0-9-]{1,24}\.bin$", collection.file) or collection.file in type_files:
+            problems.append(f"{what}: file {collection.file!r} is not a short .bin name of its own")
+
+        source = sources.get(collection.source)
+
+        if source is None or source.collection != collection.name:
+            problems.append(f"{what}: source {collection.source!r} is not a snapshot for it in sources.toml")
+
+        if not collection.sets or not set(collection.sets) <= set_names:
+            problems.append(f"{what}: sets {list(collection.sets)} are not data sets of generation.toml")
+
+        corners_valid = all(len(c) == 2 and -90 <= c[0] <= 90 and -180 <= c[1] <= 180 for c in collection.area)
+
+        if len(collection.area) < 3 or not corners_valid:
+            problems.append(f"{what}: the area is not three or more (latitude, longitude) corners")
+
+        if not collection.seamark_types and not collection.structures:
+            problems.append(f"{what}: takes nothing, neither seamark types nor structures")
+
+        if not isinstance(collection.same_place, (int, float)) or not 0 < collection.same_place <= 1000:
+            problems.append(f"{what}: same_place {collection.same_place!r} is not 1 to 1000 metres")
+
+        collections.append(collection)
+
+    files = Counter(c.file for c in collections)
+    problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
+
+    for source in sources.values():
+        if source.collection and source.collection not in {c.name for c in collections}:
+            problems.append(f"sources.toml: {source.key} is a snapshot for no collection {source.collection!r}")
+
+    return tuple(collections)
 
 
 # ************** All
@@ -814,12 +891,13 @@ def load(root=ROOT):
     data_sets, kernel, checks = load_generation(root, formats, sources, problems)
     asterisms = load_asterisms(root, problems)
     eclipses = load_eclipses(root, formats, sources, problems)
+    collections = load_collections(root, file_types, data_sets, sources, problems)
 
     if problems:
         raise DefinitionError(problems)
 
     return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources, checks,
-                       revision_of(root), asterisms, eclipses)
+                       revision_of(root), asterisms, eclipses, collections)
 
 
 if __name__ == "__main__":
@@ -827,7 +905,8 @@ if __name__ == "__main__":
     print(f"NaviFication at {loaded.revision or 'no commit'}: {len(loaded.file_types)} file types "
           f"({len(loaded.retired)} retired), {len(loaded.formats)} formats, {len(loaded.bodies)} bodies, "
           f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources, "
-          f"{len(loaded.asterisms)} asterisms, {len(loaded.eclipses.moons)} moons of Jupiter")
+          f"{len(loaded.asterisms)} asterisms, {len(loaded.eclipses.moons)} moons of Jupiter, "
+          f"{len(loaded.collections)} collections")
 
     for loaded_format in loaded.formats.values():
         print(f"  {loaded_format.name}: type {loaded_format.file_type.id}, header {loaded_format.header.size} bytes, "

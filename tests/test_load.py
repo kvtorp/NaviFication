@@ -25,7 +25,7 @@ class RealDefinitions(unittest.TestCase):
             "star_positions": (9, 20),
             "solar_catalogue": (4, 20),
             "solar_ephemeris": (9, 101),
-            "waypoints": (25, 111),
+            "waypoints": (25, 143),      # 111 before the description, 2026-12-17
             "routes": (25, 70),
             "observation_plan": (82, 23),
             "jupiter_eclipses": (11, 15),
@@ -91,6 +91,12 @@ class RealDefinitions(unittest.TestCase):
                          [(1, "Io", 501), (2, "Europa", 502), (3, "Ganymede", 503), (4, "Callisto", 504)])
         self.assertEqual(self.definitions.formats["jupiter_eclipses"].constants,
                          {"moon_bits": 15, "reappears_bit": 16})
+
+    def test_collections(self):
+        lights = next(c for c in self.definitions.collections if c.name == "med_lights")
+        self.assertEqual((lights.file, lights.sets, lights.structures), ("lights-med.bin", ("sd",), True))
+        self.assertEqual(lights.area[0], (35.79, -5.94))
+        self.assertEqual(self.definitions.sources[lights.source].collection, "med_lights")
 
 
 class BrokenDefinitions(unittest.TestCase):
@@ -246,6 +252,31 @@ class BrokenDefinitions(unittest.TestCase):
     def test_unknown_model(self):
         self.replace("decisions/stars.toml", 'model = "alpha_centauri"', 'model = "beta_centauri"')
         self.assert_refused("no model 'beta_centauri'")
+
+    def test_collection_in_no_set(self):
+        self.replace("decisions/collections.toml", 'sets = ["sd"]', 'sets = ["card"]')
+        self.assert_refused("are not data sets of generation.toml")
+
+    def test_collection_with_a_data_file_name(self):
+        self.replace("decisions/collections.toml", 'file = "lights-med.bin"', 'file = "solar.bin"')
+        self.assert_refused("is not a short .bin name of its own")
+
+    def test_collection_without_its_snapshot(self):
+        self.replace("decisions/collections.toml", 'source = "osm_med_lights"', 'source = "de440"')
+        self.assert_refused("is not a snapshot for it")
+
+    def test_snapshot_of_no_collection(self):
+        self.replace("sources.toml", 'collection = "med_lights"', 'collection = "pizzerias"')
+        self.assert_refused("is a snapshot for no collection")
+
+    def test_collection_area_of_two_corners(self):
+        self.replace("decisions/collections.toml", "area = [", "area = [[35.0, 1.0], [36.0, 2.0]]\nunused = [")
+        self.assert_refused("the area is not three or more")
+
+    def test_collection_taking_nothing(self):
+        self.replace("decisions/collections.toml", 'seamark_types = ["lighthouse", "light_major"]', "seamark_types = []")
+        self.replace("decisions/collections.toml", "structures = true", "structures = false")
+        self.assert_refused("takes nothing")
 
     def test_no_copies(self):
         self.replace("decisions/generation.toml", "copies = 3\n", "copies = 0\n")
