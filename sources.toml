@@ -33,5 +33,5 @@ sha256 = "73bc2e591e8b3860c3698d3cbf5ae341856a745931db699a17080d97210e0a88"
 file = "osm-med-lights-2026-12-17.json"
 url = "https://maps.mail.ru/osm/tools/overpass/api/interpreter"    # overpass-api.de overloaded on the day
 collection = "med_lights"
-size = 0
-sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+size = 856004
+sha256 = "b34bd6da6c99e53e932ea8ab0afbb7d71ef21e7d5275def98e0cdefa26cb6478"
