@@ -13,9 +13,13 @@
 # seamark_types: the OpenSeaMap seamark:type values taken
 # structures: man_made=lighthouse taken too, where it shows a light: the building often carries the light's tags
 # same_place: metres; a building and a light this near are one place, the light's tags kept
-# name_words: words taken out of the names, as the collection already says them, each with the small word after it
-#   ("Faro de Vidio" is Vidio); case and accents aside. A name of nothing else falls back to the light's Admiralty
-#   number
+# name_words: words taken out of the names, as the collection already says them ("Faro de Vidio" is Vidio); case and
+#   accents aside. A name of nothing else falls back to the light's Admiralty number
+# filler_words: the small words of a name, taken out wherever they are: de, di, of, la
+# place_words: the words for a kind of place, cape, point, island, port, put after the proper name, so that the name
+#   is found by what is its own whatever the language: "Cabo de Formentor" is Formentor Cabo, "Far de Isla Tarifa"
+#   Tarifa Isla (the user, 2026-12-17: "otherwise I have to guess the language of entry, as well as what prefix was
+#   used or not"). The kind is kept, at the end, as it tells Tarifa Isla from Tarifa Punta
 
 # The lighthouses and major lights of the world (2026-12-17, the user: "only stuff that actually has lights on"). The
 # Mediterranean of the first night was a limit set by the pilots and charts at hand, not by the use. Taken: what shows
@@ -35,4 +39,18 @@ name_words = [
     "Lighthouse", "Light", "Leuchtturm", "Leuchtfeuer", "Fyr", "Fyrtarn", "Fyrtaarn", "Fyrtorn", "Majakka",
     "Vuurtoren", "Phare", "Faro", "Farol", "Far", "Fari", "Pharos", "Fanari", "Fener", "Feneri", "Fanal",
     "Svjetionik", "Svetilnik", "Svetionik", "Latarnia", "Majak", "Mayak", "Majaka", "Tuletorn",
+]
+filler_words = [
+    "de", "di", "da", "do", "du", "del", "dell", "della", "dello", "delle", "dei", "degli", "des", "dos", "das",
+    "d", "l", "la", "le", "les", "lo", "los", "las", "el", "il", "of", "the", "van", "von", "der", "den", "het",
+    "na", "nad", "u", "w", "i", "e", "y", "et", "and", "tis", "tou", "ton", "tes", "al",
+]
+place_words = [
+    "Cabo", "Cap", "Cape", "Capo", "Kap", "Kapp", "Akra", "Akrotirio", "Burun", "Burnu", "Rt",
+    "Punta", "Ponta", "Pointe", "Point", "Pta", "Head", "Ness", "Nes",
+    "Isla", "Islote", "Isola", "Isolotto", "Ile", "Ilot", "Ilha", "Ilheu", "Island", "Islet", "Isle", "Insel",
+    "Nisos", "Nisida", "Ada", "Adasi", "Otok", "Otocic", "Holm", "Holmen", "Oy", "Oya", "Saari",
+    "Puerto", "Porto", "Port", "Harbour", "Harbor", "Hafen", "Havn", "Hamn",
+    "Monte", "Mont", "Mount", "Morro", "Roca", "Rocher", "Scoglio", "Secca", "Banco", "Bank",
+    "Molo", "Mole", "Moll", "Pier", "Jetty", "Dique", "Diga", "Espigon",
 ]

@@ -115,6 +115,8 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(lights.area, ())
         self.assertTrue(lights.contains(-54.8, -68.3))
         self.assertIn("Faro", lights.name_words)
+        self.assertIn("de", lights.filler_words)
+        self.assertIn("Cabo", lights.place_words)
         source = self.definitions.sources[lights.source]
         self.assertEqual((source.collection, source.size, source.sha256), ("lights", 0, ""))
 
@@ -305,6 +307,10 @@ class BrokenDefinitions(unittest.TestCase):
     def test_snapshot_with_a_hash(self):
         self.replace("sources.toml", 'collection = "lights"', 'collection = "lights"\nsize = 5')
         self.assert_refused("is a snapshot, taken afresh")
+
+    def test_place_word_of_two(self):
+        self.replace("decisions/collections.toml", '"Cabo", "Cap",', '"Cabo de", "Cap",')
+        self.assert_refused("place_words are not single words")
 
     def test_collection_in_the_flash(self):
         self.replace("decisions/collections.toml", 'sets = ["sd"]', 'sets = ["sd", "flash"]')

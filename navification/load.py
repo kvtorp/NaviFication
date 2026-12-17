@@ -247,6 +247,8 @@ class Collection:
     structures: bool        # man_made=lighthouse taken too, where it shows a light
     same_place: float       # metres: a building and a light nearer than this are one place
     name_words: tuple = ()  # words taken out of a name, which the collection already says ("Faro", "Lighthouse")
+    filler_words: tuple = ()    # small words taken out of a name wherever they are ("de", "of")
+    place_words: tuple = ()     # words for a kind of place, put after the proper name ("Cabo", "Isla")
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -882,7 +884,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 entry.get("source", ""), tuple(entry.get("sets", [])),
                                 tuple(tuple(c) for c in entry.get("area", [])), tuple(entry.get("seamark_types", [])),
                                 bool(entry.get("structures", False)), entry.get("same_place", 0),
-                                tuple(entry.get("name_words", [])))
+                                tuple(entry.get("name_words", [])), tuple(entry.get("filler_words", [])),
+                                tuple(entry.get("place_words", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -913,8 +916,9 @@ def load_collections(root, file_types, data_sets, sources, problems):
             problems.append(f"{what}: the area is not three or more (latitude, longitude) corners, nor left out for "
                             f"the world")
 
-        if not all(isinstance(w, str) and w and " " not in w for w in collection.name_words):
-            problems.append(f"{what}: name_words are not single words")
+        for kind in ("name_words", "filler_words", "place_words"):
+            if not all(isinstance(w, str) and w and " " not in w for w in getattr(collection, kind)):
+                problems.append(f"{what}: {kind} are not single words")
 
         if not collection.seamark_types and not collection.structures:
             problems.append(f"{what}: takes nothing, neither seamark types nor structures")
