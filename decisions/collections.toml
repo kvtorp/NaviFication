@@ -23,7 +23,10 @@
 # place_words: the words for a kind of place, cape, point, island, port, put after the proper name, so that the name
 #   is found by what is its own whatever the language: "Cabo de Formentor" is Formentor Cabo, "Far de Isla Tarifa"
 #   Tarifa Isla (the user, 2026-12-17: "otherwise I have to guess the language of entry, as well as what prefix was
-#   used or not"). The kind is kept, at the end, as it tells Tarifa Isla from Tarifa Punta
+#   used or not"). The kind is kept, at the end, as it tells Tarifa Isla from Tarifa Punta. Ras (Arabic, Ra's: head)
+#   is a cape, Ras el Hadd found as Hadd Ras; Mys a cape and Ostrov an island in Russian and Ukrainian; Jazirat
+#   (Arabic) and Jazireh (Persian, with ye, its "of") an island. Farolete is a small lighthouse, Baliza a beacon
+#   (2026-12-17)
 
 # The lighthouses and major lights of the world (2026-12-17, the user: "only stuff that actually has lights on"). The
 # Mediterranean of the first night was a limit set by the pilots and charts at hand, not by the use. Taken: what shows
@@ -42,20 +45,22 @@ same_place = 150
 name_words = [
     "Lighthouse", "Light", "Leuchtturm", "Leuchtfeuer", "Fyr", "Fyrtarn", "Fyrtaarn", "Fyrtorn", "Majakka",
     "Vuurtoren", "Phare", "Faro", "Farol", "Far", "Fari", "Pharos", "Fanari", "Fener", "Feneri", "Fanal",
-    "Svjetionik", "Svetilnik", "Svetionik", "Latarnia", "Majak", "Mayak", "Majaka", "Tuletorn",
+    "Svjetionik", "Svetilnik", "Svetionik", "Latarnia", "Majak", "Mayak", "Majaka", "Tuletorn", "Farolete",
+    "Baliza",
 ]
 shown_name = ["seamark:name", "name:en", "name", "int_name"]
 index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
 filler_words = [
     "de", "di", "da", "do", "du", "del", "dell", "della", "dello", "delle", "dei", "degli", "des", "dos", "das",
     "d", "l", "la", "le", "les", "lo", "los", "las", "el", "il", "of", "the", "van", "von", "der", "den", "het",
-    "na", "nad", "u", "w", "i", "e", "y", "et", "and", "tis", "tou", "ton", "tes", "al",
+    "na", "nad", "u", "w", "i", "e", "y", "et", "and", "tis", "tou", "ton", "tes", "al", "ye",
 ]
 place_words = [
-    "Cabo", "Cap", "Cape", "Capo", "Kap", "Kapp", "Akra", "Akrotirio", "Burun", "Burnu", "Rt",
+    "Cabo", "Cap", "Cape", "Capo", "Kap", "Kapp", "Akra", "Akrotirio", "Burun", "Burnu", "Rt", "Mys", "Ras", "Rass",
     "Punta", "Ponta", "Pointe", "Point", "Pta", "Head", "Ness", "Nes",
     "Isla", "Islote", "Isola", "Isolotto", "Ile", "Ilot", "Ilha", "Ilheu", "Island", "Islet", "Isle", "Insel",
-    "Nisos", "Nisida", "Ada", "Adasi", "Otok", "Otocic", "Holm", "Holmen", "Oy", "Oya", "Saari",
+    "Nisos", "Nisida", "Ada", "Adasi", "Otok", "Otocic", "Holm", "Holmen", "Oy", "Oya", "Saari", "Ostrov",
+    "Jazirat", "Jazireh",
     "Puerto", "Porto", "Port", "Harbour", "Harbor", "Hafen", "Havn", "Hamn",
     "Monte", "Mont", "Mount", "Morro", "Roca", "Rocher", "Scoglio", "Secca", "Banco", "Bank",
     "Molo", "Mole", "Moll", "Pier", "Jetty", "Dique", "Diga", "Espigon",
