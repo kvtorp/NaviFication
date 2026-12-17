@@ -18,6 +18,11 @@
 #                entry in the flash
 #     medium     what a medium knows of itself: on that medium alone, never copied or merged, so that it follows the
 #                card into another device
+#     background made by the pipeline, information for the navigator's convenience, not for a fix, such as the
+#                world's lights (decisions/collections.toml): on the card alone, in every copy of the card's set, checked
+#                and repaired as the masters are; never in the flash. Without the card it is simply not there
+#
+# A background file takes its name from its collection: its type has no file here
 
 [[type]]
 id = 1
@@ -193,6 +198,22 @@ made_by = "device"
 storage = "high_loss"
 format = "routes"
 
+# A collection's places (decisions/collections.toml), in the waypoints' layout
+[[type]]
+id = 35
+name = "BACKGROUND_WAYPOINTS"
+made_by = "pipeline"
+storage = "background"
+format = "background_waypoints"
+
+# The index of a collection's names, in the body index's layout, made on the PC as it is large
+[[type]]
+id = 36
+name = "BACKGROUND_INDEX"
+made_by = "pipeline"
+storage = "background"
+format = "background_index"
+
 [[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"
@@ -203,3 +224,4 @@ name = "INDEX"
 file = "body.idx"
 made_by = "device"
 storage = "disposable"
+format = "index"

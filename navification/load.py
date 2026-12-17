@@ -39,9 +39,13 @@ MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
 MADE_BY = ("pipeline", "device")
 
-# How a file is kept, by what its loss costs (NaviPuter info/file-hardening.md). A file the pipeline makes is a master;
-# one the device makes is anything else
-STORAGE = ("master", "disposable", "low_loss", "high_loss", "device", "history", "medium")
+# How a file is kept, by what its loss costs (NaviPuter info/file-hardening.md). A file the pipeline makes is a master,
+# or background information; one the device makes is anything else
+STORAGE = ("master", "disposable", "low_loss", "high_loss", "device", "history", "medium", "background")
+PIPELINE_STORAGE = ("master", "background")
+
+# The data set the device keeps in its flash (NaviPuter records.h): background information is never carried by it
+FLASH_SET = "flash"
 FILE_TYPE_FIELD = "file_type"
 
 SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -138,6 +142,7 @@ class Format:
     header: Part
     record: Part
     index: IndexRule
+    layout_of: str = ""     # the format whose layout this one has, under a file type of its own; "" for its own
 
 
 @dataclass(frozen=True)
@@ -219,31 +224,35 @@ class Checks:
 @dataclass(frozen=True)
 class Source:
     key: str
-    file: str
+    file: str               # for a snapshot, a name with {date} in it, the date of the map
     url: str
-    size: int
+    size: int               # none for a snapshot, which is taken afresh
     sha256: str
-    collection: str = ""    # a snapshot of OpenStreetMap for this collection, taken from the Overpass API at url
+    collection: str = ""    # a snapshot of OpenStreetMap for this collection, taken from QLever at url
 
 
 @dataclass(frozen=True)
 class Collection:
     """
-    A waypoint file the pipeline makes from open data, in the waypoints layout (decisions/collections.toml): the
-    places of a kind within an area, kept as a master on the data sets that carry it.
+    A waypoint file the pipeline makes from open data, as background information (decisions/collections.toml): the
+    places of a kind, in the world or within an area, with the index of their names, on the data sets that carry it.
     """
     name: str
-    file: str               # its name on the card
+    file: str               # its name on the card, a background waypoints file
+    index: str              # the name index's, a background index
     source: str             # the key of its snapshot in sources.toml
     sets: tuple             # the data sets that carry it
-    area: tuple             # (latitude, longitude) degrees, the corners of the polygon, in order
+    area: tuple             # (latitude, longitude) degrees, the corners of the polygon, in order; () for the world
     seamark_types: tuple    # OpenStreetMap seamark:type values taken
-    structures: bool        # man_made=lighthouse taken too, the building, with or without the light's tags
+    structures: bool        # man_made=lighthouse taken too, where it shows a light
     same_place: float       # metres: a building and a light nearer than this are one place
-    nameless_buildings: bool = False    # a building without a name or a light's tags taken too
+    name_words: tuple = ()  # words taken out of a name, which the collection already says ("Faro", "Lighthouse")
 
     def contains(self, latitude, longitude):
-        """Whether a place is inside the area, its edges straight in latitude and longitude."""
+        """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
+        if not self.area:
+            return True
+
         within = False
 
         for (lat1, lon1), (lat2, lon2) in zip(self.area, self.area[1:] + self.area[:1]):
@@ -256,6 +265,9 @@ class Collection:
     def meets(self, south, west, north, east):
         """Whether a box of latitude and longitude and the area share any place: a corner of one inside the other, or
         an edge of one crossing an edge of the other."""
+        if not self.area:
+            return True
+
         box = ((south, west), (south, east), (north, east), (north, west))
 
         if any(self.contains(*corner) for corner in box):
@@ -359,9 +371,14 @@ def load_file_types(root, problems):
         if storage not in STORAGE:
             problems.append(f"file_types.toml: {name} is kept as {storage!r}, not one of {STORAGE}")
 
-        if (made_by == "pipeline") != (storage == "master"):
+        if (made_by == "pipeline") != (storage in PIPELINE_STORAGE):
             problems.append(f"file_types.toml: {name} is made by the {made_by} and kept as {storage!r}: the "
-                            f"pipeline's files are masters, and only they")
+                            f"pipeline's files are masters or background, and only they")
+
+        # Background files are named by their collections (decisions/collections.toml); every other file has its name
+        if (storage == "background") == bool(entry.get("file", "")):
+            problems.append(f"file_types.toml: {name}: a background file takes its name from its collection, and only "
+                            f"it has none here")
 
         names.add(name)
         active.append(FileType(type_id, name, entry.get("file", ""), made_by, entry.get("format", ""), storage))
@@ -533,6 +550,15 @@ def load_format(root, name, file_types, problems):
         problems.append(f"{where}: is for {type_name}, but file_types.toml gives {type_name} the format "
                         f"{file_type.format!r}")
 
+    # The layout of another format, under this file type: the same header and record, kept apart by the type id
+    base_name = data.get("same_layout_as", "")
+
+    if base_name:
+        if set(data) - {"file_type", "same_layout_as"}:
+            problems.append(f"{where}: has the layout of {base_name}, and nothing of its own but its file type")
+
+        return ("same_layout_as", base_name, file_type)
+
     header = load_part(data.get("header", {}).get("fields", []), constants, where + " header", problems)
     record = load_part(data.get("record", {}).get("fields", []), constants, where + " record", problems)
 
@@ -562,11 +588,25 @@ def load_formats(root, file_types, problems):
     folder = os.path.join(root, "formats")
     files = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".toml")) if os.path.isdir(folder) else []
 
+    derived = {}
+
     for name in files:
         loaded = load_format(root, name, file_types, problems)
 
-        if loaded is not None:
+        if isinstance(loaded, tuple):
+            derived[name] = loaded
+        elif loaded is not None:
             formats[name] = loaded
+
+    for name, (_, base_name, file_type) in derived.items():
+        base = formats.get(base_name)
+
+        if base is None:
+            problems.append(f"formats/{name}.toml: same_layout_as {base_name!r} is not a format with a layout of its "
+                            f"own")
+            continue
+
+        formats[name] = Format(name, file_type, dict(base.constants), base.header, base.record, base.index, base_name)
 
     for file_type in file_types:
         if file_type.format and file_type.format not in files:
@@ -815,7 +855,12 @@ def load_sources(root, problems):
         if not source.file or not source.url:
             problems.append(f"sources.toml: {key} has no file or no url")
 
-        if not re.match(r"^[0-9a-f]{64}$", source.sha256):
+        # A snapshot is taken afresh at every build, as the map is kept up: no size or hash, a file named by its date
+        if source.collection and (source.size or source.sha256 or "{date}" not in source.file):
+            problems.append(f"sources.toml: {key} is a snapshot, taken afresh: a file name with {{date}}, and no size "
+                            f"or SHA-256")
+
+        if not source.collection and not re.match(r"^[0-9a-f]{64}$", source.sha256):
             problems.append(f"sources.toml: {key} has no SHA-256 of 64 hex digits")
 
         sources[key] = source
@@ -833,10 +878,11 @@ def load_collections(root, file_types, data_sets, sources, problems):
     collections = []
 
     for entry in data.get("collection", []):
-        collection = Collection(entry.get("name", ""), entry.get("file", ""), entry.get("source", ""),
-                                tuple(entry.get("sets", [])), tuple(tuple(c) for c in entry.get("area", [])),
-                                tuple(entry.get("seamark_types", [])), bool(entry.get("structures", False)),
-                                entry.get("same_place", 0), bool(entry.get("nameless_buildings", False)))
+        collection = Collection(entry.get("name", ""), entry.get("file", ""), entry.get("index", ""),
+                                entry.get("source", ""), tuple(entry.get("sets", [])),
+                                tuple(tuple(c) for c in entry.get("area", [])), tuple(entry.get("seamark_types", [])),
+                                bool(entry.get("structures", False)), entry.get("same_place", 0),
+                                tuple(entry.get("name_words", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -844,6 +890,9 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         if not re.match(r"^[a-z0-9-]{1,24}\.bin$", collection.file) or collection.file in type_files:
             problems.append(f"{what}: file {collection.file!r} is not a short .bin name of its own")
+
+        if not re.match(r"^[a-z0-9-]{1,24}\.idx$", collection.index) or collection.index in type_files:
+            problems.append(f"{what}: index {collection.index!r} is not a short .idx name of its own")
 
         source = sources.get(collection.source)
 
@@ -853,10 +902,19 @@ def load_collections(root, file_types, data_sets, sources, problems):
         if not collection.sets or not set(collection.sets) <= set_names:
             problems.append(f"{what}: sets {list(collection.sets)} are not data sets of generation.toml")
 
+        # Background information: on the card alone, never in the flash
+        if FLASH_SET in collection.sets:
+            problems.append(f"{what}: carried by the {FLASH_SET} set, but background information is never in the "
+                            f"flash")
+
         corners_valid = all(len(c) == 2 and -90 <= c[0] <= 90 and -180 <= c[1] <= 180 for c in collection.area)
 
-        if len(collection.area) < 3 or not corners_valid:
-            problems.append(f"{what}: the area is not three or more (latitude, longitude) corners")
+        if (collection.area and len(collection.area) < 3) or not corners_valid:
+            problems.append(f"{what}: the area is not three or more (latitude, longitude) corners, nor left out for "
+                            f"the world")
+
+        if not all(isinstance(w, str) and w and " " not in w for w in collection.name_words):
+            problems.append(f"{what}: name_words are not single words")
 
         if not collection.seamark_types and not collection.structures:
             problems.append(f"{what}: takes nothing, neither seamark types nor structures")
@@ -866,8 +924,14 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         collections.append(collection)
 
-    files = Counter(c.file for c in collections)
+    files = Counter([c.file for c in collections] + [c.index for c in collections])
     problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
+
+    # The device keeps what it knows of each data file by its file type (NaviPuter records.h, copy_health): until that
+    # is kept by the file, one collection only
+    if len(collections) > 1:
+        problems.append(f"{where}: {len(collections)} collections, but the device tells the copies of background "
+                        f"files apart by their file type, so one only, until it keeps them by the file")
 
     for source in sources.values():
         if source.collection and source.collection not in {c.name for c in collections}:

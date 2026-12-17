@@ -1,0 +1,4 @@
+# A collection's places (decisions/collections.toml): the waypoints' layout, made by the pipeline, kept as background
+# information, with provenance_collection
+file_type = "BACKGROUND_WAYPOINTS"
+same_layout_as = "waypoints"

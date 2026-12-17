@@ -1,0 +1,28 @@
+# The autocomplete index (NaviPuter info/autocomplete-tree.md): a tree of names on file, looked up as they are typed.
+# Each record is a vertex, the place between two characters of a name; its edges lead on by the next character, one
+# edge for each of the 39 characters an index takes (A to Z without case, 0 to 9, - / .), 0 for none, as the root,
+# vertex 0, is never led to. A vertex where a name ends holds the name's value, such as a waypoint's slot. Made by the
+# device for its bodies and its waypoints; a collection's is made by the pipeline in the same layout
+# (background_index.toml), as it is large.
+
+file_type = "INDEX"
+
+[constants]
+edges = 39
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "vertex_count", type = "u32" },
+    { name = "match_count", type = "u32" },     # the names in the index: compared with its source, whether complete
+]
+
+[record]
+fields = [
+    { name = "vertex", type = "u32", key = true },
+    { name = "parent", type = "u32" },
+    { name = "flags", type = "u8" },            # 1: a name ends here, and value holds what it names
+    { name = "value", type = "u32" },
+    { name = "next", type = "u32[edges]" },     # the vertex each character leads to, 0 for none
+]
+index = "vertex"

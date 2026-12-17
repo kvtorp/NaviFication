@@ -9,24 +9,25 @@ From the command line:
 
     python -m navification.fetch                      check every source in the cache, downloading what is missing
     python -m navification.fetch --seed de440 PATH    put a copy you already have into the cache, if it matches
-    python -m navification.fetch --snapshot KEY       take a new snapshot of OpenStreetMap for a collection
+    python -m navification.fetch --snapshot KEY       take a fresh snapshot of OpenStreetMap for a collection
 
 The cache is NAVIFICATION_CACHE if set, else .navification/cache in the home folder. Standard library only.
 
-A snapshot (a source with a collection) is OpenStreetMap as it was on the day: it cannot be downloaded again, as the
-map changes. --snapshot asks QLever, the University of Freiburg's SPARQL engine over the whole planet, for every
-element of the collection's kinds, keeps those whose centre lies in the bounding box of its area, and writes them as
-canonical JSON, every element sorted, so that the same map gives the same bytes. The whole planet takes seconds, as
-QLever holds it indexed; Overpass, tile by tile, took two hours on a good night, and is overloaded since. If they are
-the bytes recorded, the snapshot goes into the cache; if not, it is kept beside them under the day's name, and the
-lines to record it in sources.toml are printed, with the date of the map QLever holds. The map is OpenStreetMap's,
-under the ODbL: see sources.toml. Never a server in Russia, by the project's choice: none is needed.
+A snapshot (a source with a collection) is OpenStreetMap as it was on the day. The map is kept up, so a snapshot is
+taken afresh at every build (snapshot_path): QLever, the University of Freiburg's SPARQL engine over the whole planet,
+is asked for every element of the collection's kinds, those whose centre lies in the bounding box of its area kept,
+or all for a collection of the world, and they are written as canonical JSON, every element sorted, so that the same
+map gives the same bytes. The whole planet takes seconds. The file is named by the date of the map QLever holds. When
+QLever cannot be reached, the latest snapshot in the cache is taken, and that is said: a build is never stopped by it.
+The snapshot a set was made from is kept beside the set, by NaviMeris. The map is OpenStreetMap's, under the ODbL: see
+sources.toml. Never a server in Russia, by the project's choice: none is needed.
 """
 
 import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -124,8 +125,7 @@ def source_path(key, definitions=None):
         return target
 
     if source.collection:
-        raise SourceError(f"{key}: the snapshot {source.file} is not in the cache, and a snapshot cannot be downloaded "
-                          f"again. Seed it from a copy, or take a new one (--snapshot {key}) and record it")
+        raise SourceError(f"{key}: a snapshot, taken afresh: snapshot_path({key!r})")
 
     print(f"Downloading {source.key} from {source.url}", file=sys.stderr)
     return place(download(source, folder), source, target)
@@ -180,11 +180,22 @@ def qlever(url, query):
 
 
 def map_date(url):
-    """What QLever says of the map it holds: the planet file and the updates until when."""
+    """The date of the map QLever holds, YYYY-MM-DD: the day its updates run until, else the planet file's."""
     request = urllib.request.Request(url + "?cmd=stats", headers={"User-Agent": SNAPSHOT_AGENT})
 
     with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response).get("name-index", "unknown")
+        name = json.load(response).get("name-index", "")
+
+    updated = re.search(r"until (\d{4}-\d{2}-\d{2})", name)
+    planet = re.search(r"planet-(\d{2})(\d{2})(\d{2})", name)
+
+    if updated:
+        return updated.group(1)
+
+    if planet:
+        return f"20{planet.group(1)}-{planet.group(2)}-{planet.group(3)}"
+
+    return datetime.date.today().isoformat()
 
 
 def element_of(iri):
@@ -201,11 +212,12 @@ def centre_of(wkt):
 
 def snapshot_elements(url, collection):
     """
-    Every element of the collection's kinds whose centre lies in the bounding box of its area, with its tags. The
-    centre is the centroid of the element's geometry: a node's own position, the middle of a building's outline.
+    Every element of the collection's kinds whose centre lies in the bounding box of its area, or anywhere for a
+    collection of the world, with its tags. The centre is the centroid of the element's geometry: a node's own
+    position, the middle of a building's outline.
     """
-    latitudes = [c[0] for c in collection.area]
-    longitudes = [c[1] for c in collection.area]
+    latitudes = [c[0] for c in collection.area] or [-90, 90]
+    longitudes = [c[1] for c in collection.area] or [-180, 180]
     south, north, west, east = min(latitudes), max(latitudes), min(longitudes), max(longitudes)
     pattern = selection(collection)
     centres = qlever(url, SPARQL_PREFIXES + f"SELECT DISTINCT ?o ?c WHERE {{ {pattern} ?o geo:hasGeometry ?g . "
@@ -244,34 +256,63 @@ def canonical(elements):
     return ("[\n" + ",\n".join(lines) + "\n]\n").encode("utf-8")
 
 
-def take_snapshot(key, definitions=None):
-    """A new snapshot of the source's collection; into the cache if it is the one recorded, else beside it."""
-    definitions = definitions or load()
+def snapshot_source(key, definitions):
     source = definitions.sources.get(key)
 
     if source is None or not source.collection:
         raise SourceError(f"{key} is not a snapshot in sources.toml")
 
-    collection = next(c for c in definitions.collections if c.name == source.collection)
+    return source, next(c for c in definitions.collections if c.name == source.collection)
+
+
+def take_snapshot(key, definitions=None):
+    """A fresh snapshot of the source's collection, into the cache under the date of the map; its path."""
+    definitions = definitions or load()
+    source, collection = snapshot_source(key, definitions)
+    date = map_date(source.url)
     data = canonical(snapshot_elements(source.url, collection))
     folder = cache_folder()
     os.makedirs(folder, exist_ok=True)
-    sha256 = hashlib.sha256(data).hexdigest()
-
-    if len(data) == source.size and sha256 == source.sha256:
-        target = os.path.join(folder, source.file)
-        print(f"{key}: the snapshot recorded, unchanged")
-    else:
-        name = f"osm-{collection.name.replace('_', '-')}-{datetime.date.today().isoformat()}.json"
-        target = os.path.join(folder, name)
-        print(f"{key}: a new snapshot of {map_date(source.url)}. To use it, record in sources.toml:\n"
-              f'file = "{os.path.basename(target)}"\nsize = {len(data)}\nsha256 = "{sha256}"')
+    target = os.path.join(folder, source.file.format(date=date))
 
     with open(target + ".part", "wb") as out:
         out.write(data)
 
     os.replace(target + ".part", target)
+    print(f"{key}: a snapshot of the map of {date}, {len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}",
+          file=sys.stderr)
     return target
+
+
+def cached_snapshots(source):
+    """The source's snapshots in the cache, the latest map last."""
+    folder = cache_folder()
+    pattern = re.compile("^" + re.escape(source.file).replace(re.escape("{date}"), r"\d{4}-\d{2}-\d{2}") + "$")
+    names = sorted(n for n in os.listdir(folder) if pattern.match(n)) if os.path.isdir(folder) else []
+    return [os.path.join(folder, n) for n in names]
+
+
+def snapshot_path(key, definitions=None, fresh=True):
+    """
+    The snapshot to build from: a fresh one, or when QLever cannot be reached (or fresh is False), the latest in the
+    cache, which is said. SourceError if there is none at all.
+    """
+    definitions = definitions or load()
+    source, _ = snapshot_source(key, definitions)
+
+    if fresh:
+        try:
+            return take_snapshot(key, definitions)
+        except (SourceError, OSError, ValueError) as error:
+            print(f"{key}: no fresh snapshot ({error}); the latest in the cache is taken", file=sys.stderr)
+
+    cached = cached_snapshots(source)
+
+    if not cached:
+        raise SourceError(f"{key}: no snapshot could be taken, and none is in the cache")
+
+    print(f"{key}: the snapshot in the cache, {os.path.basename(cached[-1])}", file=sys.stderr)
+    return cached[-1]
 
 
 def main(arguments):
@@ -290,8 +331,10 @@ def main(arguments):
         return 2
 
     for key, source in definitions.sources.items():
-        if source.collection and not matches(os.path.join(cache_folder(), source.file), source):
-            print(f"{key}: a snapshot not in the cache; seed it, or take a new one with --snapshot {key}")
+        if source.collection:
+            cached = cached_snapshots(source)
+            print(f"{key}: a snapshot, taken afresh at every build; {len(cached)} in the cache"
+                  + (f", the latest {os.path.basename(cached[-1])}" if cached else ""))
             continue
 
         print(f"{key}: {source_path(key, definitions)}")

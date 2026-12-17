@@ -29,7 +29,18 @@ class RealDefinitions(unittest.TestCase):
             "routes": (25, 70),
             "observation_plan": (82, 23),
             "jupiter_eclipses": (11, 15),
+            "index": (11, 171),
+            "background_waypoints": (25, 143),
+            "background_index": (11, 171),
         })
+
+    def test_same_layout(self):
+        # A collection's files have the layouts of the waypoints and the index, under file types of their own
+        formats = self.definitions.formats
+        self.assertEqual(formats["background_waypoints"].layout_of, "waypoints")
+        self.assertIs(formats["background_waypoints"].record, formats["waypoints"].record)
+        self.assertEqual(formats["background_index"].file_type.id, 36)
+        self.assertEqual(formats["index"].record.field("next").dimensions, (39,))
 
     def test_coefficients_are_three_axes_of_eight(self):
         coefficient = self.definitions.formats["solar_ephemeris"].record.field("coefficient")
@@ -48,6 +59,9 @@ class RealDefinitions(unittest.TestCase):
             "routes": [],
             "observation_plan": [],
             "jupiter_eclipses": [],
+            "index": [],
+            "background_waypoints": [],
+            "background_index": [],
         })
 
     def test_header_copies(self):
@@ -70,6 +84,8 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(storage["OBSERVATIONS"], "low_loss")
         self.assertEqual(storage["SOLAR_EPHEMERIS"], "master")
         self.assertEqual(storage["WAYPOINTS"], "high_loss")
+        self.assertEqual((storage["BACKGROUND_WAYPOINTS"], storage["BACKGROUND_INDEX"]), ("background", "background"))
+        self.assertEqual(self.definitions.file_type("BACKGROUND_WAYPOINTS").file, "")
 
     def test_decisions(self):
         self.assertEqual(len(self.definitions.stars), 59)
@@ -93,10 +109,23 @@ class RealDefinitions(unittest.TestCase):
                          {"moon_bits": 15, "reappears_bit": 16})
 
     def test_collections(self):
-        lights = next(c for c in self.definitions.collections if c.name == "med_lights")
-        self.assertEqual((lights.file, lights.sets, lights.structures), ("lights-med.bin", ("sd",), True))
-        self.assertEqual(lights.area[0], (35.79, -5.94))
-        self.assertEqual(self.definitions.sources[lights.source].collection, "med_lights")
+        lights = next(c for c in self.definitions.collections if c.name == "lights")
+        self.assertEqual((lights.file, lights.index, lights.sets, lights.structures),
+                         ("lights.bin", "lights.idx", ("sd",), True))
+        self.assertEqual(lights.area, ())
+        self.assertTrue(lights.contains(-54.8, -68.3))
+        self.assertIn("Faro", lights.name_words)
+        source = self.definitions.sources[lights.source]
+        self.assertEqual((source.collection, source.size, source.sha256), ("lights", 0, ""))
+
+    def test_area_contains(self):
+        from navification.load import Collection
+        square = Collection("square", "square.bin", "square.idx", "", ("sd",), ((0, 0), (0, 10), (10, 10), (10, 0)),
+                            (), True, 150)
+        self.assertTrue(square.contains(5, 5))
+        self.assertFalse(square.contains(5, 15))
+        self.assertTrue(square.meets(8, 8, 12, 12))
+        self.assertFalse(square.meets(20, 20, 30, 30))
 
 
 class BrokenDefinitions(unittest.TestCase):
@@ -146,7 +175,7 @@ class BrokenDefinitions(unittest.TestCase):
 
     def test_device_file_kept_as_a_master(self):
         self.replace("file_types.toml", 'storage = "disposable"\n', 'storage = "master"\n')
-        self.assert_refused("the pipeline's files are masters, and only they")
+        self.assert_refused("the pipeline's files are masters or background")
 
     def test_pipeline_file_without_format(self):
         self.replace("file_types.toml", 'format = "star_catalogue"\n', "")
@@ -258,20 +287,63 @@ class BrokenDefinitions(unittest.TestCase):
         self.assert_refused("are not data sets of generation.toml")
 
     def test_collection_with_a_data_file_name(self):
-        self.replace("decisions/collections.toml", 'file = "lights-med.bin"', 'file = "solar.bin"')
+        self.replace("decisions/collections.toml", 'file = "lights.bin"', 'file = "solar.bin"')
         self.assert_refused("is not a short .bin name of its own")
 
+    def test_collection_index_with_the_body_index_name(self):
+        self.replace("decisions/collections.toml", 'index = "lights.idx"', 'index = "body.idx"')
+        self.assert_refused("is not a short .idx name of its own")
+
     def test_collection_without_its_snapshot(self):
-        self.replace("decisions/collections.toml", 'source = "osm_med_lights"', 'source = "de440"')
+        self.replace("decisions/collections.toml", 'source = "osm_lights"', 'source = "de440"')
         self.assert_refused("is not a snapshot for it")
 
     def test_snapshot_of_no_collection(self):
-        self.replace("sources.toml", 'collection = "med_lights"', 'collection = "pizzerias"')
+        self.replace("sources.toml", 'collection = "lights"', 'collection = "pizzerias"')
         self.assert_refused("is a snapshot for no collection")
 
+    def test_snapshot_with_a_hash(self):
+        self.replace("sources.toml", 'collection = "lights"', 'collection = "lights"\nsize = 5')
+        self.assert_refused("is a snapshot, taken afresh")
+
+    def test_collection_in_the_flash(self):
+        self.replace("decisions/collections.toml", 'sets = ["sd"]', 'sets = ["sd", "flash"]')
+        self.assert_refused("background information is never in the flash")
+
     def test_collection_area_of_two_corners(self):
-        self.replace("decisions/collections.toml", "area = [", "area = [[35.0, 1.0], [36.0, 2.0]]\nunused = [")
+        self.replace("decisions/collections.toml", "same_place = 150", "same_place = 150\narea = [[35.0, 1.0], [36.0, 2.0]]")
         self.assert_refused("the area is not three or more")
+
+    def test_two_collections(self):
+        path = os.path.join(self.root, "decisions", "collections.toml")
+
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+
+        second = text[text.index("[[collection]]"):].replace('"lights"', '"more"').replace("lights.", "more.")
+        second = second.replace('"osm_lights"', '"osm_more"')
+
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text + "\n" + second)
+
+        with open(os.path.join(self.root, "sources.toml"), "a", encoding="utf-8") as f:
+            f.write('\n[osm_more]\nfile = "osm-more-{date}.json"\nurl = "https://qlever.dev/api/osm-planet"\n'
+                    'collection = "more"\n')
+
+        self.assert_refused("one only")
+
+    def test_background_type_with_a_file(self):
+        self.replace("file_types.toml", 'name = "BACKGROUND_INDEX"', 'name = "BACKGROUND_INDEX"\nfile = "x.idx"')
+        self.assert_refused("a background file takes its name from its collection")
+
+    def test_background_made_by_the_device(self):
+        self.replace("file_types.toml", 'name = "BACKGROUND_INDEX"\nmade_by = "pipeline"',
+                     'name = "BACKGROUND_INDEX"\nmade_by = "device"')
+        self.assert_refused("the pipeline's files are masters or background")
+
+    def test_same_layout_of_nothing(self):
+        self.replace("formats/background_index.toml", 'same_layout_as = "index"', 'same_layout_as = "nothing"')
+        self.assert_refused("is not a format with a layout of its own")
 
     def test_collection_taking_nothing(self):
         self.replace("decisions/collections.toml", 'seamark_types = ["lighthouse", "light_major"]', "seamark_types = []")

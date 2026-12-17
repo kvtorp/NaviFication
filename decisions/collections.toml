@@ -1,51 +1,38 @@
-# Collections: waypoint files the pipeline makes from open data, in the waypoints layout (formats/waypoints.toml), so
-# that the device reads them as it reads the navigator's own (NaviPuter info/waypoints.md: "the code takes a waypoint
-# file by its path"). A collection is a file, not a layout: its file type is the layout's, WAYPOINTS, and what is its
-# own, the name, the source and the sets that carry it, is decided here. Kept as a master: nothing on board can make
-# it again, so it is in every copy of the sets that carry it, and nowhere else.
+# Collections: waypoint files the pipeline makes from open data, kept as background information (file_types.toml):
+# information for the navigator's convenience, on the card alone, in every copy of the card's set, never in the flash.
+# A collection is two files: its places, in the waypoints' layout (BACKGROUND_WAYPOINTS), and the index of their names
+# (BACKGROUND_INDEX), made on the PC as it is large. A place of a collection is never one of the navigator's own: it is
+# copied, and the copy is used (NaviPuter info/lights.md).
 #
 # name: snake_case, the collection's key
-# file: its name on the card, in each copy folder of the set
-# source: its snapshot in sources.toml, the map as it was on the day
-# sets: the data sets of generation.toml that carry it
-# area: the polygon of (latitude, longitude) corners, degrees, in order; a place inside it is taken. Its edges run over
-#   land where they may, where a coast has no lights to lose
+# file: its places' file on the card, in each copy folder of the set
+# index: its name index's file, beside it
+# source: its snapshot in sources.toml, the map as it was on the day it was taken, afresh at every build
+# sets: the data sets of generation.toml that carry it, never the flash's
+# area: the polygon of (latitude, longitude) corners, degrees, in order; a place inside it is taken. Left out: the world
 # seamark_types: the OpenSeaMap seamark:type values taken
-# structures: man_made=lighthouse taken too: the building, which often carries the light's tags, and is a landmark
-#   when it does not
+# structures: man_made=lighthouse taken too, where it shows a light: the building often carries the light's tags
 # same_place: metres; a building and a light this near are one place, the light's tags kept
-# nameless_buildings: whether a building with no name and no light's tags is taken. Without either it can be told by
-#   nothing at sea, nor found in a light list: in the Mediterranean of 2026-12-17, 286 of them, many of them
-#   ornaments. A seamark, named or not, is always taken
+# name_words: words taken out of the names, as the collection already says them, each with the small word after it
+#   ("Faro de Vidio" is Vidio); case and accents aside. A name of nothing else falls back to the light's Admiralty
+#   number
 
-# The lighthouses and major lights of the Mediterranean, on the card only: 1522 places, 218 KB, and no use for a fix, so
-# no room is taken in the flash. The area follows the IHO's limits (Limits of Oceans and Seas, 1953): in the west the
-# line from Cape Trafalgar to Cape Spartel, in the north-east the Dardanelles from Cape Helles to Kum Kale, in the
-# south-east the northern entrance of the Suez Canal at Port Said. The Sea of Marmara, the Black Sea, the Atlantic
-# coasts of Spain, Portugal and Morocco and the Red Sea are outside; the Alboran Sea, the Adriatic and the Aegean
-# inside. The inland corners keep the lakes of the Alps out; lakes further inland, as in central Italy, are inside, and
-# carry no major lights.
+# The lighthouses and major lights of the world (2026-12-17, the user: "only stuff that actually has lights on"). The
+# Mediterranean of the first night was a limit set by the pilots and charts at hand, not by the use. Taken: what shows
+# a light. Left out: buildings without a light, named or not; extinguished lights; disused, ruined and demolished.
+# A seamark light whose character the map does not know is still a light, and kept, without a description. Harbour
+# and buoy lights (light_minor) are to be a collection of their own.
 [[collection]]
-name = "med_lights"
-file = "lights-med.bin"
-source = "osm_med_lights"
+name = "lights"
+file = "lights.bin"
+index = "lights.idx"
+source = "osm_lights"
 sets = ["sd"]
 seamark_types = ["lighthouse", "light_major"]
 structures = true
 same_place = 150
-nameless_buildings = false
-area = [
-    [35.79, -5.94],     # Cape Spartel, the Strait of Gibraltar's southern side
-    [36.18, -6.04],     # Cape Trafalgar, its northern side
-    [37.5, -5.0], [42.0, -2.0], [43.0, 0.0], [45.5, 3.0],                   # Spain and France, inland of Biscay
-    [43.95, 7.6], [44.5, 9.0], [45.2, 11.0], [45.75, 12.4],                 # south of the Alps and their lakes
-    [45.85, 13.6], [45.75, 13.95],                                          # the head of the Adriatic, Trieste
-    [45.4, 15.5], [44.0, 17.5], [42.5, 19.8], [41.0, 21.0], [41.3, 23.5],   # the Balkans
-    [41.2, 25.5], [40.66, 26.8],                                            # Thrace, the head of the Gulf of Saros
-    [40.04, 26.17], [39.99, 26.21],                                         # Cape Helles, Kum Kale
-    [39.0, 28.0], [37.5, 31.0], [37.2, 36.5], [36.0, 37.0],                 # Anatolia
-    [34.0, 36.9], [32.0, 35.9], [30.8, 34.6],                               # the Levant
-    [31.15, 32.6], [31.15, 32.2],                                           # across the canal south of Port Said
-    [29.0, 30.0], [29.0, 20.0], [30.0, 10.0], [33.0, 5.0],                  # Egypt, Libya, Tunisia, Algeria
-    [34.5, 0.0], [34.5, -5.0],                                              # Algeria and Morocco
+name_words = [
+    "Lighthouse", "Light", "Leuchtturm", "Leuchtfeuer", "Fyr", "Fyrtarn", "Fyrtaarn", "Fyrtorn", "Majakka",
+    "Vuurtoren", "Phare", "Faro", "Farol", "Far", "Fari", "Pharos", "Fanari", "Fener", "Feneri", "Fanal",
+    "Svjetionik", "Svetilnik", "Svetionik", "Latarnia", "Majak", "Mayak", "Majaka", "Tuletorn",
 ]

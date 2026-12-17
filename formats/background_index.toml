@@ -1,0 +1,4 @@
+# A collection's name index (decisions/collections.toml): the autocomplete index's layout, made by the pipeline, kept
+# as background information. Its values are the slots of the collection's waypoints file
+file_type = "BACKGROUND_INDEX"
+same_layout_as = "index"

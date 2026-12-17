@@ -23,16 +23,15 @@ url = "https://ssd.jpl.nasa.gov/ftp/eph/satellites/bsp/jup365.bsp"
 size = 1108796416
 sha256 = "73bc2e591e8b3860c3698d3cbf5ae341856a745931db699a17080d97210e0a88"
 
-# The lighthouses and major lights of the Mediterranean (decisions/collections.toml, med_lights): OpenStreetMap as
-# QLever (University of Freiburg) held it on the day, a snapshot, which cannot be downloaded again. This one is the
-# planet of 2026-12-07 with the updates until 2026-12-10 01:00 UTC, taken 2026-12-17. `python -m navification.fetch
-# --snapshot osm_med_lights` takes a new one; its lines here are then changed by hand, which is the decision to use it.
+# The lighthouses and major lights of the world (decisions/collections.toml, lights): OpenStreetMap as QLever
+# (University of Freiburg) holds it, a snapshot taken afresh at every build, as the map is kept up: so no size or hash
+# here. `python -m navification.fetch --snapshot osm_lights` takes one into the cache, named by the date of the map;
+# a build that cannot reach QLever takes the latest in the cache, and says so. The snapshot a set was made from is kept
+# beside it, and the set is checked against that one. Snapshots are not committed. Never a server in Russia.
 # The map is © OpenStreetMap contributors, under the Open Database License (ODbL 1.0,
 # https://opendatacommons.org/licenses/odbl/1-0/): the snapshot and the collection made from it are derived databases,
 # and are offered under the same licence, with that attribution.
-[osm_med_lights]
-file = "osm-med-lights-2026-12-17.json"
+[osm_lights]
+file = "osm-lights-{date}.json"
 url = "https://qlever.dev/api/osm-planet"
-collection = "med_lights"
-size = 952138
-sha256 = "aee6d2d760f446c043284385051cc51b397bc78a4eb9141574606dbbc7a51802"
+collection = "lights"
