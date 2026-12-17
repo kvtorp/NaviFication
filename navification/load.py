@@ -240,6 +240,7 @@ class Collection:
     seamark_types: tuple    # OpenStreetMap seamark:type values taken
     structures: bool        # man_made=lighthouse taken too, the building, with or without the light's tags
     same_place: float       # metres: a building and a light nearer than this are one place
+    nameless_buildings: bool = False    # a building without a name or a light's tags taken too
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude."""
@@ -835,7 +836,7 @@ def load_collections(root, file_types, data_sets, sources, problems):
         collection = Collection(entry.get("name", ""), entry.get("file", ""), entry.get("source", ""),
                                 tuple(entry.get("sets", [])), tuple(tuple(c) for c in entry.get("area", [])),
                                 tuple(entry.get("seamark_types", [])), bool(entry.get("structures", False)),
-                                entry.get("same_place", 0))
+                                entry.get("same_place", 0), bool(entry.get("nameless_buildings", False)))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):

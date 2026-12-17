@@ -14,6 +14,9 @@
 # structures: man_made=lighthouse taken too: the building, which often carries the light's tags, and is a landmark
 #   when it does not
 # same_place: metres; a building and a light this near are one place, the light's tags kept
+# nameless_buildings: whether a building with no name and no light's tags is taken. Without either it can be told by
+#   nothing at sea, nor found in a light list: in the Mediterranean of 2026-12-17, 286 of them, many of them
+#   ornaments. A seamark, named or not, is always taken
 
 # The lighthouses and major lights of the Mediterranean, on the card only: some 300 KB, and no use for a fix, so no
 # room is taken in the flash. The area follows the IHO's limits (Limits of Oceans and Seas, 1953): in the west the line
@@ -30,6 +33,7 @@ sets = ["sd"]
 seamark_types = ["lighthouse", "light_major"]
 structures = true
 same_place = 150
+nameless_buildings = false
 area = [
     [35.79, -5.94],     # Cape Spartel, the Strait of Gibraltar's southern side
     [36.18, -6.04],     # Cape Trafalgar, its northern side
