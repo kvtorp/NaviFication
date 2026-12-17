@@ -14,10 +14,11 @@ From the command line:
 The cache is NAVIFICATION_CACHE if set, else .navification/cache in the home folder. Standard library only.
 
 A snapshot (a source with a collection) is OpenStreetMap as the Overpass API gave it on the day: it cannot be downloaded
-again, as the map changes. --snapshot asks Overpass for the collection's places within the bounding box of its area,
-tile by tile, and writes them as canonical JSON, every element sorted, so that the same map gives the same bytes. If
-they are the bytes recorded, the snapshot goes into the cache; if not, it is kept beside them under the day's name, and
-the lines to record it in sources.toml are printed. The map is OpenStreetMap's, under the ODbL: see sources.toml.
+again, as the map changes. --snapshot asks Overpass for the collection's places in the tiles of the bounding box of its
+area that the area reaches into, tile by tile, and writes them as canonical JSON, every element sorted, so that the
+same map gives the same bytes. If they are the bytes recorded, the snapshot goes into the cache; if not, it is kept
+beside them under the day's name, and the lines to record it in sources.toml are printed. The map is OpenStreetMap's,
+under the ODbL: see sources.toml.
 """
 
 import datetime
@@ -36,9 +37,9 @@ from navification.load import load
 CHUNK = 1 << 20
 
 # A snapshot's tiles: degrees on a side, the time Overpass is given for each, and the tries before giving up
-SNAPSHOT_TILE = 6
+SNAPSHOT_TILE = 3
 SNAPSHOT_TIMEOUT = 180
-SNAPSHOT_TRIES = 6
+SNAPSHOT_TRIES = 8
 SNAPSHOT_AGENT = "NaviFication/1 (open data for a navigation instrument)"
 
 
@@ -143,12 +144,9 @@ def seed(key, path, definitions=None):
 
 def overpass_query(collection, south, west, north, east):
     """The Overpass query for a collection's places within a box: its seamark types, and its structures if taken."""
-    box = f"{south},{west},{north},{east}"
-    parts = []
-
-    if collection.seamark_types:
-        kinds = "|".join(collection.seamark_types)
-        parts.append(f'nwr["seamark:type"~"^({kinds})$"]({box});')
+    box = f"{south:.6g},{west:.6g},{north:.6g},{east:.6g}"
+    # One exact match per kind: a regular expression makes Overpass look at every value of the key
+    parts = [f'nwr["seamark:type"="{kind}"]({box});' for kind in collection.seamark_types]
 
     if collection.structures:
         parts.append(f'nwr["man_made"="lighthouse"]({box});')
@@ -185,13 +183,18 @@ def snapshot_elements(url, collection):
 
         while tile_west < east:
             tile = (tile_south, tile_west, min(tile_south + SNAPSHOT_TILE, north), min(tile_west + SNAPSHOT_TILE, east))
+            tile_west += SNAPSHOT_TILE
+
+            # Only the tiles the area reaches into: the rest of the box is desert and mountains
+            if not collection.meets(*tile):
+                continue
+
             answer = overpass(url, overpass_query(collection, *tile))
 
             for element in answer.get("elements", []):
                 elements[(element["type"], element["id"])] = element
 
-            print(f"  {tile}: {len(answer.get('elements', []))}", file=sys.stderr)
-            tile_west += SNAPSHOT_TILE
+            print(f"  {tuple(round(v, 6) for v in tile)}: {len(answer.get('elements', []))}", file=sys.stderr)
 
         tile_south += SNAPSHOT_TILE
 
@@ -229,7 +232,8 @@ def take_snapshot(key, definitions=None):
         target = os.path.join(folder, source.file)
         print(f"{key}: the snapshot recorded, unchanged")
     else:
-        target = os.path.join(folder, f"osm-{collection.name.replace('_', '-')}-{datetime.date.today().isoformat()}.json")
+        name = f"osm-{collection.name.replace('_', '-')}-{datetime.date.today().isoformat()}.json"
+        target = os.path.join(folder, name)
         print(f"{key}: a new snapshot. To use it, record in sources.toml:\n"
               f'file = "{os.path.basename(target)}"\nsize = {len(data)}\nsha256 = "{sha256}"')
 
@@ -255,9 +259,8 @@ def main(arguments):
         print(__doc__)
         return 2
 
-    for key in definitions.sources:
-        if definitions.sources[key].collection and not matches(os.path.join(cache_folder(), definitions.sources[key].file),
-                                                               definitions.sources[key]):
+    for key, source in definitions.sources.items():
+        if source.collection and not matches(os.path.join(cache_folder(), source.file), source):
             print(f"{key}: a snapshot not in the cache; seed it, or take a new one with --snapshot {key}")
             continue
 

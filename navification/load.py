@@ -241,6 +241,40 @@ class Collection:
     structures: bool        # man_made=lighthouse taken too, the building, with or without the light's tags
     same_place: float       # metres: a building and a light nearer than this are one place
 
+    def contains(self, latitude, longitude):
+        """Whether a place is inside the area, its edges straight in latitude and longitude."""
+        within = False
+
+        for (lat1, lon1), (lat2, lon2) in zip(self.area, self.area[1:] + self.area[:1]):
+            if (lat1 > latitude) != (lat2 > latitude):
+                crossing = lon1 + (latitude - lat1) * (lon2 - lon1) / (lat2 - lat1)
+                within = within != (longitude < crossing)
+
+        return within
+
+    def meets(self, south, west, north, east):
+        """Whether a box of latitude and longitude and the area share any place: a corner of one inside the other, or
+        an edge of one crossing an edge of the other."""
+        box = ((south, west), (south, east), (north, east), (north, west))
+
+        if any(self.contains(*corner) for corner in box):
+            return True
+
+        if any(south <= lat <= north and west <= lon <= east for lat, lon in self.area):
+            return True
+
+        edges = list(zip(self.area, self.area[1:] + self.area[:1]))
+        sides = list(zip(box, box[1:] + box[:1]))
+        return any(segments_cross(a, b, c, d) for a, b in edges for c, d in sides)
+
+
+def segments_cross(a, b, c, d):
+    """Whether the segment a-b crosses the segment c-d, in the plane of latitude and longitude."""
+    def turn(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    return turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0
+
 
 @dataclass(frozen=True)
 class Definitions:
