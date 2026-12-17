@@ -18,13 +18,13 @@
 #   nothing at sea, nor found in a light list: in the Mediterranean of 2026-12-17, 286 of them, many of them
 #   ornaments. A seamark, named or not, is always taken
 
-# The lighthouses and major lights of the Mediterranean, on the card only: some 300 KB, and no use for a fix, so no
-# room is taken in the flash. The area follows the IHO's limits (Limits of Oceans and Seas, 1953): in the west the line
-# from Cape Trafalgar to Cape Spartel, in the north-east the Dardanelles from Cape Helles to Kum Kale, in the south-east
-# the northern entrance of the Suez Canal at Port Said. The Sea of Marmara, the Black Sea, the Atlantic coasts of Spain,
-# Portugal and Morocco and the Red Sea are outside; the Alboran Sea, the Adriatic and the Aegean inside. The inland
-# corners keep the lakes of the Alps out; lakes further inland, as in central Italy, are inside, and carry no major
-# lights.
+# The lighthouses and major lights of the Mediterranean, on the card only: 1522 places, 218 KB, and no use for a fix, so
+# no room is taken in the flash. The area follows the IHO's limits (Limits of Oceans and Seas, 1953): in the west the
+# line from Cape Trafalgar to Cape Spartel, in the north-east the Dardanelles from Cape Helles to Kum Kale, in the
+# south-east the northern entrance of the Suez Canal at Port Said. The Sea of Marmara, the Black Sea, the Atlantic
+# coasts of Spain, Portugal and Morocco and the Red Sea are outside; the Alboran Sea, the Adriatic and the Aegean
+# inside. The inland corners keep the lakes of the Alps out; lakes further inland, as in central Italy, are inside, and
+# carry no major lights.
 [[collection]]
 name = "med_lights"
 file = "lights-med.bin"
