@@ -121,6 +121,28 @@ class RealDefinitions(unittest.TestCase):
         self.assertNotIn("name:pl", lights.index_names)
         source = self.definitions.sources[lights.source]
         self.assertEqual((source.collection, source.size, source.sha256), ("lights", 0, ""))
+        lights_source = self.definitions.sources[lights.light_source]
+        self.assertEqual((lights_source.kind, lights_source.collection), ("wikidata", "lights"))
+
+    def test_lighthouse_items_without_a_light(self):
+        # The Wikidata items asked for: of lighthouses that carry no light of their own, a list of them split
+        import json
+        from navification.fetch import lighthouse_items
+        elements = [
+            {"tags": {"man_made": "lighthouse", "wikidata": "Q38217997"}},
+            {"tags": {"man_made": "lighthouse", "wikidata": "Q5; Q12"}},
+            {"tags": {"man_made": "lighthouse", "wikidata": "Q7", "seamark:light:character": "Fl"}},
+            {"tags": {"seamark:type": "light_major", "wikidata": "Q9"}},
+            {"tags": {"man_made": "lighthouse", "wikidata": "not an item"}},
+        ]
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "map.json")
+
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(elements, f)
+
+            self.assertEqual(lighthouse_items(path), ["Q5", "Q12", "Q38217997"])
 
     def test_area_contains(self):
         from navification.load import Collection
@@ -300,7 +322,19 @@ class BrokenDefinitions(unittest.TestCase):
 
     def test_collection_without_its_snapshot(self):
         self.replace("decisions/collections.toml", 'source = "osm_lights"', 'source = "de440"')
-        self.assert_refused("is not a snapshot for it")
+        self.assert_refused("is not a snapshot of the map for it")
+
+    def test_light_source_of_the_map(self):
+        self.replace("decisions/collections.toml", 'light_source = "wikidata_lights"', 'light_source = "osm_lights"')
+        self.assert_refused("is not a Wikidata snapshot for it")
+
+    def test_snapshot_of_an_unknown_kind(self):
+        self.replace("sources.toml", 'kind = "wikidata"', 'kind = "gossip"')
+        self.assert_refused("is not one of")
+
+    def test_map_snapshot_of_wikidata(self):
+        self.replace("decisions/collections.toml", 'source = "osm_lights"', 'source = "wikidata_lights"')
+        self.assert_refused("is not a snapshot of the map for it")
 
     def test_snapshot_of_no_collection(self):
         self.replace("sources.toml", 'collection = "lights"', 'collection = "pizzerias"')

@@ -16,6 +16,9 @@
 # name_words: words taken out of the names, as the collection already says them ("Faro de Vidio" is Vidio); case and
 #   accents aside. A name of nothing else falls back to the light's Admiralty number
 # shown_name: the name tags a place's name is taken from, the first a place has; for the screen
+# light_source: a Wikidata snapshot (sources.toml). A lighthouse whose place shows no light on the map takes the light
+#   of its Wikidata item, where the item has a characteristic the charts write and has not ended; Cap Spartel, Fl(4)
+#   W 20s on Wikidata, a building only on the map (the user, 2026-12-17)
 # index_names: the name tags a place is found by, of the light and of the building beside it: its own names and the
 #   English, not other languages' translations (the user, 2026-12-17: no Polish names for what is outside Poland).
 #   Cabo de Caballeria, so named on the light, is found by cavalleria too, the Catalan name of its building
@@ -50,6 +53,7 @@ name_words = [
 ]
 shown_name = ["seamark:name", "name:en", "name", "int_name"]
 index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
+light_source = "wikidata_lights"
 filler_words = [
     "de", "di", "da", "do", "du", "del", "dell", "della", "dello", "delle", "dei", "degli", "des", "dos", "das",
     "d", "l", "la", "le", "les", "lo", "los", "las", "el", "il", "of", "the", "van", "von", "der", "den", "het",

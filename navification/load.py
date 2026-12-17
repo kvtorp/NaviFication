@@ -228,7 +228,8 @@ class Source:
     url: str
     size: int               # none for a snapshot, which is taken afresh
     sha256: str
-    collection: str = ""    # a snapshot of OpenStreetMap for this collection, taken from QLever at url
+    collection: str = ""    # a snapshot for this collection, taken afresh at url
+    kind: str = "osm"       # of a snapshot: "osm", the map as QLever holds it; "wikidata", the lighthouses' items
 
 
 @dataclass(frozen=True)
@@ -251,6 +252,7 @@ class Collection:
     place_words: tuple = ()     # words for a kind of place, put after the proper name ("Cabo", "Isla")
     shown_name: tuple = ()      # the name tags the name shown is taken from, the first a place has
     index_names: tuple = ()     # the name tags a place is found by: its own names and the English
+    light_source: str = ""      # a Wikidata snapshot, whose light a lighthouse takes where the map shows none
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -848,13 +850,20 @@ def load_checks(data, problems):
     return checks
 
 
+# The kinds of snapshot: the map as QLever holds it, and the Wikidata items of its lighthouses (navification.fetch)
+SNAPSHOT_KINDS = ("osm", "wikidata")
+
+
 def load_sources(root, problems):
     data = read_toml(os.path.join(root, "sources.toml"), problems)
     sources = {}
 
     for key, entry in data.items():
         source = Source(key, entry.get("file", ""), entry.get("url", ""), entry.get("size", 0),
-                        entry.get("sha256", "").lower(), entry.get("collection", ""))
+                        entry.get("sha256", "").lower(), entry.get("collection", ""), entry.get("kind", "osm"))
+
+        if source.kind not in SNAPSHOT_KINDS:
+            problems.append(f"sources.toml: {key}: kind {source.kind!r} is not one of {list(SNAPSHOT_KINDS)}")
 
         if not source.file or not source.url:
             problems.append(f"sources.toml: {key} has no file or no url")
@@ -888,7 +897,7 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 bool(entry.get("structures", False)), entry.get("same_place", 0),
                                 tuple(entry.get("name_words", [])), tuple(entry.get("filler_words", [])),
                                 tuple(entry.get("place_words", [])), tuple(entry.get("shown_name", [])),
-                                tuple(entry.get("index_names", [])))
+                                tuple(entry.get("index_names", [])), entry.get("light_source", ""))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -902,8 +911,15 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         source = sources.get(collection.source)
 
-        if source is None or source.collection != collection.name:
-            problems.append(f"{what}: source {collection.source!r} is not a snapshot for it in sources.toml")
+        if source is None or source.collection != collection.name or source.kind != "osm":
+            problems.append(f"{what}: source {collection.source!r} is not a snapshot of the map for it in sources.toml")
+
+        lights = sources.get(collection.light_source)
+
+        if collection.light_source and (lights is None or lights.collection != collection.name
+                                        or lights.kind != "wikidata"):
+            problems.append(f"{what}: light_source {collection.light_source!r} is not a Wikidata snapshot for it in "
+                            f"sources.toml")
 
         if not collection.sets or not set(collection.sets) <= set_names:
             problems.append(f"{what}: sets {list(collection.sets)} are not data sets of generation.toml")

@@ -9,7 +9,7 @@ From the command line:
 
     python -m navification.fetch                      check every source in the cache, downloading what is missing
     python -m navification.fetch --seed de440 PATH    put a copy you already have into the cache, if it matches
-    python -m navification.fetch --snapshot KEY       take a fresh snapshot of OpenStreetMap for a collection
+    python -m navification.fetch --snapshot KEY       take a fresh snapshot for a collection: of the map, or Wikidata
 
 The cache is NAVIFICATION_CACHE if set, else .navification/cache in the home folder. Standard library only.
 
@@ -32,6 +32,7 @@ import shutil
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -265,12 +266,126 @@ def snapshot_source(key, definitions):
     return source, next(c for c in definitions.collections if c.name == source.collection)
 
 
-def take_snapshot(key, definitions=None):
-    """A fresh snapshot of the source's collection, into the cache under the date of the map; its path."""
+# Wikidata's properties of a light (sources.toml, wikidata_lights), and those that say an item has ended
+WIKIDATA_LIGHT = {"character": "P1030", "height": "P2923", "range": "P2929", "admiralty": "P3562"}
+WIKIDATA_ENDED = ("P576", "P582", "P3999")
+WIKIDATA_BATCH = 50         # items a request, as many as the API takes
+WIKIDATA_PAUSE = 1          # seconds between requests: the API asks to be used slowly, one at a time
+WIKIDATA_TRIES = 5
+
+
+def lighthouse_items(snapshot):
+    """
+    The Wikidata items of a map snapshot's lighthouses that carry no light of their own, by their wikidata tags,
+    sorted: Q38217997 ... Those with a light need none, and asking for them would take the API's time for nothing.
+    """
+    with open(snapshot, encoding="utf-8") as f:
+        elements = json.load(f)
+
+    items = set()
+
+    for element in elements:
+        tags = element.get("tags", {})
+
+        if tags.get("man_made") == "lighthouse" and not any(k.startswith("seamark:light") for k in tags):
+            items |= {q.strip() for q in tags.get("wikidata", "").split(";") if re.match(r"^Q\d+$", q.strip())}
+
+    return sorted(items, key=lambda q: int(q[1:]))
+
+
+def wikidata_values(entity, prop):
+    """The values of an item's property as text: a string as it is, a quantity's amount without its sign."""
+    values = []
+
+    for claim in entity.get("claims", {}).get(prop, []):
+        value = claim.get("mainsnak", {}).get("datavalue", {}).get("value")
+
+        if isinstance(value, dict) and "amount" in value:
+            value = value["amount"].lstrip("+")
+
+        if isinstance(value, str):
+            values.append(value)
+
+    return values
+
+
+def wikidata_entities(url, items):
+    """The items' claims from the API, a batch at a time, slowly; again after a while when it asks for less."""
+    entities = {}
+
+    for start in range(0, len(items), WIKIDATA_BATCH):
+        query = urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(items[start:start + WIKIDATA_BATCH]),
+                                        "props": "claims", "format": "json", "maxlag": "5"})
+        request = urllib.request.Request(f"{url}?{query}", headers={"User-Agent": SNAPSHOT_AGENT})
+
+        for attempt in range(WIKIDATA_TRIES):
+            try:
+                with urllib.request.urlopen(request, timeout=120) as response:
+                    answer = json.load(response)
+            except urllib.error.HTTPError as error:
+                if error.code != 429 or attempt == WIKIDATA_TRIES - 1:
+                    raise
+                time.sleep(WIKIDATA_PAUSE * 10 * (attempt + 1))
+                continue
+
+            if "error" in answer and attempt < WIKIDATA_TRIES - 1:
+                time.sleep(WIKIDATA_PAUSE * 10 * (attempt + 1))
+                continue
+
+            if "error" in answer:
+                raise SourceError(f"Wikidata: {answer['error'].get('info', answer['error'])}")
+
+            entities.update(answer.get("entities", {}))
+            break
+
+        time.sleep(WIKIDATA_PAUSE)
+
+    return entities
+
+
+def wikidata_lights(url, items):
+    """
+    Each item's light, one line each, in the order of the items: its id, the values of the light's properties, and
+    whether it has ended. An item without a light characteristic is left out.
+    """
+    entities = wikidata_entities(url, items)
+    lights = []
+
+    for item in items:
+        entity = entities.get(item, {})
+        light = {"id": item}
+        light.update({name: wikidata_values(entity, prop) for name, prop in WIKIDATA_LIGHT.items()})
+        light["ended"] = any(entity.get("claims", {}).get(prop) for prop in WIKIDATA_ENDED)
+
+        if light["character"]:
+            lights.append(light)
+
+    print(f"  {len(items)} lighthouse items, {len(lights)} with a light characteristic", file=sys.stderr)
+    return lights
+
+
+def canonical_lines(entries):
+    """A snapshot's bytes: each entry a line, its keys sorted."""
+    lines = [json.dumps(e, sort_keys=True, ensure_ascii=False, separators=(",", ":")) for e in entries]
+    return ("[\n" + ",\n".join(lines) + "\n]\n").encode("utf-8")
+
+
+def take_snapshot(key, definitions=None, map_snapshot=None):
+    """
+    A fresh snapshot of the source, into the cache under its date; its path. Of the map: named by the date of the
+    map. Of Wikidata: the items of map_snapshot's lighthouses, or of the latest map snapshot in the cache, named by
+    the day taken.
+    """
     definitions = definitions or load()
     source, collection = snapshot_source(key, definitions)
-    date = map_date(source.url)
-    data = canonical(snapshot_elements(source.url, collection))
+
+    if source.kind == "wikidata":
+        map_snapshot = map_snapshot or snapshot_path(collection.source, definitions, fresh=False)
+        date = datetime.date.today().isoformat()
+        data = canonical_lines(wikidata_lights(source.url, lighthouse_items(map_snapshot)))
+    else:
+        date = map_date(source.url)
+        data = canonical(snapshot_elements(source.url, collection))
     folder = cache_folder()
     os.makedirs(folder, exist_ok=True)
     target = os.path.join(folder, source.file.format(date=date))
@@ -279,8 +394,8 @@ def take_snapshot(key, definitions=None):
         out.write(data)
 
     os.replace(target + ".part", target)
-    print(f"{key}: a snapshot of the map of {date}, {len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}",
-          file=sys.stderr)
+    what = f"of the map of {date}" if source.kind == "osm" else f"of {source.kind}, {date}"
+    print(f"{key}: a snapshot {what}, {len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}", file=sys.stderr)
     return target
 
 
@@ -292,17 +407,17 @@ def cached_snapshots(source):
     return [os.path.join(folder, n) for n in names]
 
 
-def snapshot_path(key, definitions=None, fresh=True):
+def snapshot_path(key, definitions=None, fresh=True, map_snapshot=None):
     """
-    The snapshot to build from: a fresh one, or when QLever cannot be reached (or fresh is False), the latest in the
-    cache, which is said. SourceError if there is none at all.
+    The snapshot to build from: a fresh one, or when its server cannot be reached (or fresh is False), the latest in
+    the cache, which is said. A Wikidata snapshot is of map_snapshot's lighthouses. SourceError if there is none at all.
     """
     definitions = definitions or load()
     source, _ = snapshot_source(key, definitions)
 
     if fresh:
         try:
-            return take_snapshot(key, definitions)
+            return take_snapshot(key, definitions, map_snapshot)
         except (SourceError, OSError, ValueError) as error:
             print(f"{key}: no fresh snapshot ({error}); the latest in the cache is taken", file=sys.stderr)
 

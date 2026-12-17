@@ -35,3 +35,14 @@ sha256 = "73bc2e591e8b3860c3698d3cbf5ae341856a745931db699a17080d97210e0a88"
 file = "osm-lights-{date}.json"
 url = "https://qlever.dev/api/osm-planet"
 collection = "lights"
+
+# The lights the map leaves out (the user, 2026-12-17: Cap Spartel, a lighthouse on the map with no light): the
+# Wikidata items of the map's lighthouses, by their wikidata tags, with their light characteristic (P1030), focal
+# height (P2923), range (P2929), Admiralty number (P3562), and whether they have ended (P576, P582, P3999). Taken
+# afresh after the map's snapshot, from the Wikimedia Foundation's API, slowly, as it asks; named by the day taken,
+# kept beside the set, not committed. Wikidata is CC0 (https://creativecommons.org/publicdomain/zero/1.0/).
+[wikidata_lights]
+file = "wikidata-lights-{date}.json"
+url = "https://www.wikidata.org/w/api.php"
+collection = "lights"
+kind = "wikidata"
