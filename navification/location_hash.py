@@ -72,6 +72,51 @@ def location_hash(x, y, z):
     return "".join(characters)
 
 
+def uncorrected(s):
+    """corrected undone: s, 0 to 1, back to u, -1 to 1; beyond, it goes on past the face's edge."""
+    if s >= 0.5:
+        return (4 * s * s - 1) / 3
+
+    return (1 - 4 * (1 - s) * (1 - s)) / 3
+
+
+def vector_of(face, u, v):
+    """The point (u, v) on a face, as a vector from the centre, not unit; face_of undone."""
+    sign = 1 if face < 3 else -1
+
+    return ((sign, u, v), (v, sign, u), (u, v, sign))[face % 3]
+
+
+def quadrant_cells(x, y, z, length):
+    """
+    The cells of a hash of so many characters that a place is indexed in for the location index (the user, 2026-12-18,
+    NaviPuter info/lights.md): its cell split into four quadrants, the cells the quadrant it is in touches. Its own,
+    the one beside the quadrant on either side, and the one at its corner: four; two dead on a centre line, one dead
+    in the centre. A cell's list then holds every place within half a side of it. A cell past a face's edge is found
+    by its centre, carried on over the edge and put through the hash: so the cube's edges and corners are dealt with
+    here once, and at a corner of the cube, where three cells meet, the fourth is one of the others.
+    """
+    face, u, v = face_of(x, y, z)
+    cells = 1 << (length - 1)
+    s = corrected(u) * cells
+    t = corrected(v) * cells
+    i = min(int(s), cells - 1)
+    j = min(int(t), cells - 1)
+    di = (s - i > 0.5) - (s - i < 0.5)
+    dj = (t - j > 0.5) - (t - j < 0.5)
+    found = []
+
+    for ni, nj in ((i, j), (i + di, j), (i, j + dj), (i + di, j + dj)):
+        cx, cy, cz = vector_of(face, uncorrected((ni + 0.5) / cells), uncorrected((nj + 0.5) / cells))
+        size = math.sqrt(cx * cx + cy * cy + cz * cz)
+        cell = location_hash(cx / size, cy / size, cz / size)[:length]
+
+        if cell not in found:
+            found.append(cell)
+
+    return found
+
+
 # The places the device's self test checks its hash against, as unit vectors: the faces' centres, the corners of the
 # cube, the poles, the antimeridian, and places on the coasts
 TEST_PLACES = (

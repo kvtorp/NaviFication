@@ -6,7 +6,9 @@ python -m unittest
 import math
 import unittest
 
-from navification.location_hash import LENGTH, location_hash, test_values
+import random
+
+from navification.location_hash import LENGTH, location_hash, quadrant_cells, test_values
 
 
 def vector(latitude, longitude):
@@ -61,3 +63,59 @@ class LocationHash(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def moved(point, distance, bearing):
+    """The unit vector a distance (radians) from a unit vector, the bearing an angle about it."""
+    x, y, z = point
+    # Two directions across the point: any vector not along it, made square to it
+    ax, ay, az = (0.0, 0.0, 1.0) if abs(z) < 0.9 else (1.0, 0.0, 0.0)
+    ex, ey, ez = ay * z - az * y, az * x - ax * z, ax * y - ay * x
+    size = math.sqrt(ex * ex + ey * ey + ez * ez)
+    ex, ey, ez = ex / size, ey / size, ez / size
+    nx, ny, nz = y * ez - z * ey, z * ex - x * ez, x * ey - y * ex
+    dx = math.cos(bearing) * ex + math.sin(bearing) * nx
+    dy = math.cos(bearing) * ey + math.sin(bearing) * ny
+    dz = math.cos(bearing) * ez + math.sin(bearing) * nz
+    c, s = math.cos(distance), math.sin(distance)
+    return c * x + s * dx, c * y + s * dy, c * z + s * dz
+
+
+class QuadrantCells(unittest.TestCase):
+
+    def test_own_cell_first_and_at_most_four(self):
+        rng = random.Random(1)
+
+        for _ in range(2000):
+            point = moved((1.0, 0.0, 0.0), math.acos(rng.uniform(-1, 1)), rng.uniform(0, 2 * math.pi))
+            length = rng.randint(1, LENGTH)
+            cells = quadrant_cells(*point, length)
+            self.assertEqual(cells[0], location_hash(*point)[:length])
+            self.assertTrue(1 <= len(cells) <= 4 and len(set(cells)) == len(cells))
+            self.assertTrue(all(len(cell) == length for cell in cells))
+
+    def test_centre_and_centre_line(self):
+        self.assertEqual(quadrant_cells(1.0, 0.0, 0.0, 1), ["0"])
+        self.assertEqual(len(quadrant_cells(*vector(0, 0), 1)), 1)
+        self.assertEqual(len(quadrant_cells(*vector(20, 0), 1)), 2)
+
+    def test_a_place_near_a_cell_is_in_its_list(self):
+        """
+        A place within a fifth of a cell's side of a position is in the list of the position's cell, at every length:
+        anywhere, and near the cube's edges and corners, where the cells are smallest and the faces meet
+        """
+        rng = random.Random(2)
+        corner = 1 / math.sqrt(3)
+        centres = [None] * 3000 + [(1.0, rng.uniform(-1, 1), 1.0)] * 1000 + [(corner, corner, corner)] * 500
+
+        for centre in centres:
+            if centre is None:
+                point = moved((1.0, 0.0, 0.0), math.acos(rng.uniform(-1, 1)), rng.uniform(0, 2 * math.pi))
+            else:
+                size = math.sqrt(sum(c * c for c in centre))
+                point = moved(tuple(c / size for c in centre), rng.uniform(0, 0.02), rng.uniform(0, 2 * math.pi))
+
+            length = rng.randint(1, LENGTH)
+            side = (math.pi / 2) / (1 << (length - 1))
+            place = moved(point, rng.uniform(0, 0.2 * side), rng.uniform(0, 2 * math.pi))
+            self.assertIn(location_hash(*point)[:length], quadrant_cells(*place, length), (point, place, length))
