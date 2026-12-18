@@ -52,12 +52,18 @@
 #
 # The map does not say what a light is for, so this is read from what it does say. A light seen landfall_range or
 # more is seen from open water, and taken whatever else. Below it, a light is a local aid, and left out, if its
-# seamark type is one of local_seamark_types; or all its lights are of local_categories (range and directional);
-# or all are of local_characters (fixed or isophase, as harbour and channel lights are); or none is white; or a name
-# of it has a word of local_name_words (range lights named as such, Oberfeuer, Rear Range). A light that is none of
-# these below it stays. Tried and not taken: red and green sectors together, the mark of many channel lights, are of
-# many lighthouses too, Utklippan, Akraberg, Westerheversand. Still open: a light far up a river, seen far, named as
-# a lighthouse, which only the coastline could tell.
+# seamark type is one of local_seamark_types (beacons, signal stations); or all its lights are of local_categories
+# (range and directional); or all are of local_characters (fixed or isophase, as harbour and channel lights are); or
+# none is white; or a name of it has a word of local_name_words (range lights named as such, Oberfeuer, Rear Range).
+# A light that is none of these below it stays. Of the map of 2026-12-18, 6756 of 9200 taken: Su-ao's harbour lights
+# (Fl R, Fl G) and the Elbe's at Hamburg (Iso, Oc R) left out; La Jument (Fl(3)R 10M), Ault, Le Herpin, Les Triagoz,
+# Nividic, Peninnis Head (9M) kept. Tried and not taken:
+# - 15 M for the line: it lost the lighthouses of Ouessant and the Breton coast, of 10 to 14 M.
+# - Minor lights left out: mappers tag small lighthouses so, Peninnis Head, L'Ost-Pic, as they do harbour lights; the
+#   white of their light tells them apart.
+# - Red and green sectors together, the mark of many channel lights, are of many lighthouses too, Utklippan, Akraberg,
+#   Westerheversand.
+# Still open: a light far up a river, seen far, named as a lighthouse, which only the coastline could tell.
 [[collection]]
 name = "lights"
 file = "lights.bin"
@@ -69,9 +75,9 @@ sets = ["sd"]
 seamark_types = ["lighthouse", "light_major"]
 structures = true
 same_place = 150
-landfall_range = 15
+landfall_range = 10
 local_seamark_types = [
-    "light_minor", "beacon", "beacon_lateral", "beacon_cardinal", "beacon_special_purpose", "beacon_isolated_danger",
+    "beacon", "beacon_lateral", "beacon_cardinal", "beacon_special_purpose", "beacon_isolated_danger",
     "beacon_safe_water", "signal_station_warning", "signal_station_traffic",
 ]
 local_categories = ["front", "rear", "upper", "lower", "directional", "leading", "vertical"]
