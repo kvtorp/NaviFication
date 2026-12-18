@@ -273,6 +273,7 @@ class Collection:
     index_unnamed: bool = True      # whether a place with no name is found by that name, else by its number alone
     radio_tags: tuple = ()   # the tags a place's VHF channel is read from, the first it has
     open_kinds: tuple = ()   # the kind_words of places with no entrance, given where they are: Anchorage
+    title: str = ""          # what its places are, for the licences' README: the lighthouses of the world
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -932,7 +933,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 tuple(entry.get("tags", [])), tuple(tuple(k) for k in entry.get("kind_words", [])),
                                 tuple(entry.get("entrance_lights", [])), entry.get("entrance_within", 0),
                                 entry.get("unnamed", "Light"), bool(entry.get("index_unnamed", True)),
-                                tuple(entry.get("radio_tags", [])), tuple(entry.get("open_kinds", [])))
+                                tuple(entry.get("radio_tags", [])), tuple(entry.get("open_kinds", [])),
+                                entry.get("title", ""))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -1009,6 +1011,9 @@ def load_collections(root, file_types, data_sets, sources, problems):
         if not all(len(k) == 2 and tag_pattern.match(str(k[0])) and isinstance(k[1], str) and 0 < len(k[1]) <= 12
                    for k in collection.kind_words):
             problems.append(f"{what}: kind_words are not (key=value, a word of at most 12 characters)")
+
+        if not isinstance(collection.title, str) or not 0 < len(collection.title) <= 80:
+            problems.append(f"{what}: no title, what its places are, of at most 80 characters")
 
         if not set(collection.open_kinds) <= {w for _, w in collection.kind_words}:
             problems.append(f"{what}: open_kinds are not among its kind_words")

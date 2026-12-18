@@ -7,6 +7,7 @@
 #
 # name: snake_case, the collection's key
 # label: its short name on the device's screens, a capitalised word of 1 to 5 letters: Light, as in Light idx
+# title: what its places are, for the README of the licences on the card: the lighthouses of the world
 # mark: the character its places are marked by in a list of places of every kind (Nearby, Find), one of load.py's
 #   MARKS; the lights' * (the user, 2026-12-18)
 # file: its places' file on the card, in each copy folder of the set
@@ -70,6 +71,7 @@
 # Still open: a light far up a river, seen far, named as a lighthouse, which only the coastline could tell.
 [[collection]]
 name = "lights"
+title = "the lighthouses of the world"
 label = "Light"
 mark = "*"
 file = "lights.bin"
@@ -126,6 +128,7 @@ place_words = [
 # so many have none. The marks are + (decided by me, 2026-12-19: to be confirmed)
 [[collection]]
 name = "aids"
+title = "the navigational lights and the cardinal marks of the world"
 label = "Aid"
 mark = "+"
 file = "aids.bin"
@@ -178,6 +181,7 @@ place_words = [
 # mark is # (decided by me, 2026-12-19: to be confirmed)
 [[collection]]
 name = "harbours"
+title = "the harbours, marinas and anchorages of the world"
 label = "Harb"
 mark = "#"
 file = "harbours.bin"
