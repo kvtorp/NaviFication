@@ -253,6 +253,8 @@ class Collection:
     shown_name: tuple = ()      # the name tags the name shown is taken from, the first a place has
     index_names: tuple = ()     # the name tags a place is found by: its own names and the English
     light_source: str = ""      # a Wikidata snapshot, whose light a lighthouse takes where the map shows none
+    location_index: str = ""    # its location index's, a background location index
+    location_lists: str = ""    # the lists the location index leads to
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -897,7 +899,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 bool(entry.get("structures", False)), entry.get("same_place", 0),
                                 tuple(entry.get("name_words", [])), tuple(entry.get("filler_words", [])),
                                 tuple(entry.get("place_words", [])), tuple(entry.get("shown_name", [])),
-                                tuple(entry.get("index_names", [])), entry.get("light_source", ""))
+                                tuple(entry.get("index_names", [])), entry.get("light_source", ""),
+                                entry.get("location_index", ""), entry.get("location_lists", ""))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -908,6 +911,12 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         if not re.match(r"^[a-z0-9-]{1,24}\.idx$", collection.index) or collection.index in type_files:
             problems.append(f"{what}: index {collection.index!r} is not a short .idx name of its own")
+
+        if not re.match(r"^[a-z0-9-]{1,24}\.idx$", collection.location_index) or collection.location_index in type_files:
+            problems.append(f"{what}: location_index {collection.location_index!r} is not a short .idx name of its own")
+
+        if not re.match(r"^[a-z0-9-]{1,24}\.bin$", collection.location_lists) or collection.location_lists in type_files:
+            problems.append(f"{what}: location_lists {collection.location_lists!r} is not a short .bin name of its own")
 
         source = sources.get(collection.source)
 
@@ -950,7 +959,7 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         collections.append(collection)
 
-    files = Counter([c.file for c in collections] + [c.index for c in collections])
+    files = Counter(f for c in collections for f in (c.file, c.index, c.location_index, c.location_lists))
     problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
 
     # The device keeps what it knows of each data file by its file type (NaviPuter records.h, copy_health): until that

@@ -214,6 +214,23 @@ made_by = "pipeline"
 storage = "background"
 format = "background_index"
 
+# The index of a collection's places by their location hash, in the body index's layout (formats/
+# background_location_index.toml), made on the PC as it is large; its values lead into the lists below
+[[type]]
+id = 37
+name = "BACKGROUND_LOCATION_INDEX"
+made_by = "pipeline"
+storage = "background"
+format = "background_location_index"
+
+# The lists of a collection's places by cell, that the location index leads to (formats/background_location_lists.toml)
+[[type]]
+id = 38
+name = "BACKGROUND_LOCATION_LISTS"
+made_by = "pipeline"
+storage = "background"
+format = "background_location_lists"
+
 [[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"

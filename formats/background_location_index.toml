@@ -1,0 +1,10 @@
+# A collection's location index (the user, 2026-12-18, NaviPuter info/lights.md, "The location index"): the
+# autocomplete index's layout, keyed by the location hash instead of a name, made by the pipeline, kept as background
+# information. A vertex is a cell, of as many characters as it is deep; its edges lead on by the next character of the
+# hash. Every vertex but the root holds a list of places, those in the cells its places' quadrants touch
+# (navification.location_hash.quadrant_cells): its value is the first record of its run in the location lists
+# (background_location_lists.toml), flags bit 0 set. Bits 1 to 7 of the flags hold the run's length, 127 for 127 or
+# more. A cell is split into the next character only while its list is longer than the lists' split_above, so a hash
+# followed down the tree as far as it goes stops at the first cell whose places fit on one screen.
+file_type = "BACKGROUND_LOCATION_INDEX"
+same_layout_as = "index"

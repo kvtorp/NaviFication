@@ -1,12 +1,15 @@
 # Collections: waypoint files the pipeline makes from open data, kept as background information (file_types.toml):
 # information for the navigator's convenience, on the card alone, in every copy of the card's set, never in the flash.
-# A collection is two files: its places, in the waypoints' layout (BACKGROUND_WAYPOINTS), and the index of their names
-# (BACKGROUND_INDEX), made on the PC as it is large. A place of a collection is never one of the navigator's own: it is
+# A collection is four files: its places, in the waypoints' layout (BACKGROUND_WAYPOINTS), the index of their names
+# (BACKGROUND_INDEX), the index of their location hashes (BACKGROUND_LOCATION_INDEX) and the lists of places it leads
+# to (BACKGROUND_LOCATION_LISTS), the indexes made on the PC as they are large. A place of a collection is never one of the navigator's own: it is
 # copied, and the copy is used (NaviPuter info/lights.md).
 #
 # name: snake_case, the collection's key
 # file: its places' file on the card, in each copy folder of the set
 # index: its name index's file, beside it
+# location_index: its location index's file, beside it, the places by their location hash (the user, 2026-12-18)
+# location_lists: the lists of places the location index leads to, beside it
 # source: its snapshot in sources.toml, the map as it was on the day it was taken, afresh at every build
 # sets: the data sets of generation.toml that carry it, never the flash's
 # area: the polygon of (latitude, longitude) corners, degrees, in order; a place inside it is taken. Left out: the world
@@ -40,6 +43,8 @@
 name = "lights"
 file = "lights.bin"
 index = "lights.idx"
+location_index = "lights-loc.idx"
+location_lists = "lights-loc.bin"
 source = "osm_lights"
 sets = ["sd"]
 seamark_types = ["lighthouse", "light_major"]

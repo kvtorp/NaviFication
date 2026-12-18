@@ -32,6 +32,8 @@ class RealDefinitions(unittest.TestCase):
             "index": (11, 171),
             "background_waypoints": (25, 143),
             "background_index": (11, 171),
+            "background_location_index": (11, 171),
+            "background_location_lists": (11, 11),
         })
 
     def test_same_layout(self):
@@ -62,6 +64,8 @@ class RealDefinitions(unittest.TestCase):
             "index": [],
             "background_waypoints": [],
             "background_index": [],
+            "background_location_index": [],
+            "background_location_lists": [],
         })
 
     def test_header_copies(self):

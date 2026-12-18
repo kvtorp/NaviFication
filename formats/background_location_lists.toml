@@ -1,0 +1,25 @@
+# The lists a collection's location index leads to (background_location_index.toml): for each cell of the index, a run
+# of consecutive records, one for each place in the cell's list, the last flagged. Made by the pipeline, static, so a
+# run costs no upkeep and is read in one go. Runs follow one another in the order of their cells' vertices; within a
+# run the places are in slot order.
+
+file_type = "BACKGROUND_LOCATION_LISTS"
+
+[constants]
+split_above = 6         # a cell is split while its list is longer: the rows of the device's Nearby list
+run_most = 127          # the longest run a vertex's flags count; a longer one is counted as this
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "entry_count", type = "u32" },
+    { name = "run_count", type = "u32" },       # the lists, one for each vertex but the root of the location index
+]
+
+[record]
+fields = [
+    { name = "entry", type = "u32", key = true },
+    { name = "value", type = "u32" },           # the place's slot in the collection's waypoints file
+    { name = "flags", type = "u8" },            # 1: the last of its run
+]
+index = "entry"
