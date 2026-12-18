@@ -173,6 +173,7 @@ place_words = [
 # light, even where for reasons of geography that light stands at the start of a channel leading to it: the light of
 # the lights or the navigational lights nearest its middle, within entrance_within, else its middle. Its description
 # says what it is, the first of kind_words its tags have, and its VHF channel and berths where the map knows them.
+# An anchorage has no entrance, and is given where it is (open_kinds).
 # One without a name is called by what it is and its whole degrees, Anchorage 39N3E, and found by its number alone. The
 # mark is # (decided by me, 2026-12-19: to be confirmed)
 [[collection]]
@@ -194,6 +195,7 @@ entrance_within = 1500
 unnamed = "Harbour"
 index_unnamed = false
 radio_tags = ["vhf", "contact:vhf", "seamark:radio_station:channel", "vhf_channel"]
+open_kinds = ["Anchorage"]
 kind_words = [
     ["leisure=marina", "Marina"],
     ["seamark:harbour:category=marina", "Marina"],
