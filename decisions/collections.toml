@@ -16,6 +16,9 @@
 # seamark_types: the OpenSeaMap seamark:type values taken
 # structures: man_made=lighthouse taken too, where it shows a light: the building often carries the light's tags
 # same_place: metres; a building and a light this near are one place, the light's tags kept
+# landfall_range: nautical miles; a light seen this far is taken whatever else, as it is seen from open water
+# local_seamark_types, local_categories, local_characters, local_name_words: below landfall_range, what makes a light
+#   a local aid, left out (the lights below)
 # name_words: words taken out of the names, as the collection already says them ("Faro de Vidio" is Vidio); case and
 #   accents aside. A name of nothing else falls back to the light's Admiralty number
 # shown_name: the name tags a place's name is taken from, the first a place has; for the screen
@@ -39,6 +42,22 @@
 # a light. Left out: buildings without a light, named or not; extinguished lights; disused, ruined and demolished.
 # A seamark light whose character the map does not know is still a light, and kept, without a description. Harbour
 # and buoy lights (light_minor) are to be a collection of their own.
+#
+# What a lighthouse is (the user, 2026-12-18): a light that warns a ship coming in from an open body of water, a sea or
+# a great lake, that danger is ahead, where navigation turns from open water, whose hazards are other ships, to
+# coastal, where the land is one too: "if you see it, take care". Its second purpose is a position at night along the
+# coast. A light on a river, or one leading along a channel, is a navigational aid: the skipper knows he is in a
+# narrow channel, as one approaching Jutland does not. Better a hundred too many than ten too few: the lights marking
+# the English Channel are lighthouses, as are low lights where lights are needed but the land is not high.
+#
+# The map does not say what a light is for, so this is read from what it does say. A light seen landfall_range or
+# more is seen from open water, and taken whatever else. Below it, a light is a local aid, and left out, if its
+# seamark type is one of local_seamark_types; or all its lights are of local_categories (range and directional);
+# or all are of local_characters (fixed or isophase, as harbour and channel lights are); or none is white; or a name
+# of it has a word of local_name_words (range lights named as such, Oberfeuer, Rear Range). A light that is none of
+# these below it stays. Tried and not taken: red and green sectors together, the mark of many channel lights, are of
+# many lighthouses too, Utklippan, Akraberg, Westerheversand. Still open: a light far up a river, seen far, named as
+# a lighthouse, which only the coastline could tell.
 [[collection]]
 name = "lights"
 file = "lights.bin"
@@ -50,6 +69,16 @@ sets = ["sd"]
 seamark_types = ["lighthouse", "light_major"]
 structures = true
 same_place = 150
+landfall_range = 15
+local_seamark_types = [
+    "light_minor", "beacon", "beacon_lateral", "beacon_cardinal", "beacon_special_purpose", "beacon_isolated_danger",
+    "beacon_safe_water", "signal_station_warning", "signal_station_traffic",
+]
+local_categories = ["front", "rear", "upper", "lower", "directional", "leading", "vertical"]
+local_characters = ["F", "Iso"]
+local_name_words = [
+    "Range", "Leading", "Front", "Rear", "Oberfeuer", "Unterfeuer", "Leitfeuer", "Richtfeuer", "Quermarkenfeuer",
+]
 name_words = [
     "Lighthouse", "Light", "Leuchtturm", "Leuchtfeuer", "Fyr", "Fyrtarn", "Fyrtaarn", "Fyrtorn", "Majakka",
     "Vuurtoren", "Phare", "Faro", "Farol", "Far", "Fari", "Pharos", "Fanari", "Fener", "Feneri", "Fanal",

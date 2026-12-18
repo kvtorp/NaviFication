@@ -255,6 +255,11 @@ class Collection:
     light_source: str = ""      # a Wikidata snapshot, whose light a lighthouse takes where the map shows none
     location_index: str = ""    # its location index's, a background location index
     location_lists: str = ""    # the lists the location index leads to
+    landfall_range: float = 0   # nautical miles: a light seen this far is taken whatever else
+    local_seamark_types: tuple = ()     # below it, these make a light a local aid, left out
+    local_categories: tuple = ()
+    local_characters: tuple = ()
+    local_name_words: tuple = ()
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -900,7 +905,10 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 tuple(entry.get("name_words", [])), tuple(entry.get("filler_words", [])),
                                 tuple(entry.get("place_words", [])), tuple(entry.get("shown_name", [])),
                                 tuple(entry.get("index_names", [])), entry.get("light_source", ""),
-                                entry.get("location_index", ""), entry.get("location_lists", ""))
+                                entry.get("location_index", ""), entry.get("location_lists", ""),
+                                entry.get("landfall_range", 0), tuple(entry.get("local_seamark_types", [])),
+                                tuple(entry.get("local_categories", [])), tuple(entry.get("local_characters", [])),
+                                tuple(entry.get("local_name_words", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -944,7 +952,14 @@ def load_collections(root, file_types, data_sets, sources, problems):
             problems.append(f"{what}: the area is not three or more (latitude, longitude) corners, nor left out for "
                             f"the world")
 
-        for kind in ("name_words", "filler_words", "place_words", "shown_name", "index_names"):
+        if not isinstance(collection.landfall_range, (int, float)) or not 0 <= collection.landfall_range <= 40:
+            problems.append(f"{what}: landfall_range {collection.landfall_range!r} is not 0 to 40 nautical miles")
+
+        if set(collection.local_seamark_types) & set(collection.seamark_types):
+            problems.append(f"{what}: a seamark type both taken and a local aid")
+
+        for kind in ("name_words", "filler_words", "place_words", "shown_name", "index_names", "local_seamark_types",
+                     "local_categories", "local_characters", "local_name_words"):
             if not all(isinstance(w, str) and w and " " not in w for w in getattr(collection, kind)):
                 problems.append(f"{what}: {kind} are not single words")
 
