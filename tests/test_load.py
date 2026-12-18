@@ -396,7 +396,8 @@ class BrokenDefinitions(unittest.TestCase):
         self.assert_refused("is not a format with a layout of its own")
 
     def test_collection_taking_nothing(self):
-        self.replace("decisions/collections.toml", 'seamark_types = ["lighthouse", "light_major"]', "seamark_types = []")
+        self.replace("decisions/collections.toml",
+                     'seamark_types = ["lighthouse", "light_major", "light_vessel", "light_float"]', "seamark_types = []")
         self.replace("decisions/collections.toml", "structures = true", "structures = false")
         self.assert_refused("takes nothing")
 

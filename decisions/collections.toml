@@ -13,7 +13,8 @@
 # source: its snapshot in sources.toml, the map as it was on the day it was taken, afresh at every build
 # sets: the data sets of generation.toml that carry it, never the flash's
 # area: the polygon of (latitude, longitude) corners, degrees, in order; a place inside it is taken. Left out: the world
-# seamark_types: the OpenSeaMap seamark:type values taken
+# seamark_types: the OpenSeaMap seamark:type values taken; the light vessels and floats too, as they warn of a danger
+#   at sea as a lighthouse does (the user, 2026-12-18)
 # structures: man_made=lighthouse taken too, where it shows a light: the building often carries the light's tags
 # same_place: metres; a building and a light this near are one place, the light's tags kept
 # landfall_range: nautical miles; a light seen this far is taken whatever else, as it is seen from open water
@@ -72,7 +73,7 @@ location_index = "lights-loc.idx"
 location_lists = "lights-loc.bin"
 source = "osm_lights"
 sets = ["sd"]
-seamark_types = ["lighthouse", "light_major"]
+seamark_types = ["lighthouse", "light_major", "light_vessel", "light_float"]
 structures = true
 same_place = 150
 landfall_range = 10
