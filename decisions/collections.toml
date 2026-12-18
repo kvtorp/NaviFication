@@ -7,6 +7,8 @@
 #
 # name: snake_case, the collection's key
 # label: its short name on the device's screens, a capitalised word of 1 to 5 letters: Light, as in Light idx
+# mark: the character its places are marked by in a list of places of every kind (Nearby, Find), one of load.py's
+#   MARKS; the lights' * (the user, 2026-12-18)
 # file: its places' file on the card, in each copy folder of the set
 # index: its name index's file, beside it
 # location_index: its location index's file, beside it, the places by their location hash (the user, 2026-12-18)
@@ -69,6 +71,7 @@
 [[collection]]
 name = "lights"
 label = "Light"
+mark = "*"
 file = "lights.bin"
 index = "lights.idx"
 location_index = "lights-loc.idx"

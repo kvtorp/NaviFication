@@ -261,6 +261,7 @@ class Collection:
     local_characters: tuple = ()
     local_name_words: tuple = ()
     label: str = ""          # its short name on the device's screens, Light: a word of 1 to 5 letters
+    mark: str = ""           # the character a place of it is marked by in a list of places of every kind, *
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -891,6 +892,11 @@ def load_sources(root, problems):
 
 # ************** Collections
 
+# The marks a collection's places may have in a list of places of every kind (NaviPuter Nearby, Find): plain on the
+# screen, no letter or digit, none the navigator's own waypoints have (a space)
+MARKS = "*+#!%&^~"
+
+
 def load_collections(root, file_types, data_sets, sources, problems):
     where = "decisions/collections.toml"
     data = read_toml(os.path.join(root, "decisions", "collections.toml"), problems)
@@ -909,7 +915,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 entry.get("location_index", ""), entry.get("location_lists", ""),
                                 entry.get("landfall_range", 0), tuple(entry.get("local_seamark_types", [])),
                                 tuple(entry.get("local_categories", [])), tuple(entry.get("local_characters", [])),
-                                tuple(entry.get("local_name_words", [])), entry.get("label", ""))
+                                tuple(entry.get("local_name_words", [])), entry.get("label", ""),
+                                entry.get("mark", ""))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -930,6 +937,10 @@ def load_collections(root, file_types, data_sets, sources, problems):
         if not re.match(r"^[A-Z][a-z]{0,4}$", str(collection.label)):
             problems.append(f"{what}: label {collection.label!r} is not a capitalised word of 1 to 5 letters, for the "
                             f"device's short names (Light idx)")
+
+        if not (isinstance(collection.mark, str) and len(collection.mark) == 1 and collection.mark in MARKS):
+            problems.append(f"{what}: mark {collection.mark!r} is not one of {MARKS}, a character the screen shows "
+                            f"plainly that is no letter or digit, as a name begins with one")
 
         source = sources.get(collection.source)
 
@@ -982,6 +993,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
     files = Counter(f for c in collections for f in (c.file, c.index, c.location_index, c.location_lists))
     problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
 
+    marks = Counter(c.mark for c in collections)
+    problems += [f"{where}: mark {mark} is given twice" for mark, count in marks.items() if count > 1]
     labels = Counter(c.label for c in collections)
     problems += [f"{where}: label {label} is given twice" for label, count in labels.items() if count > 1]
 
