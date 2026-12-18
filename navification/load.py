@@ -260,6 +260,7 @@ class Collection:
     local_categories: tuple = ()
     local_characters: tuple = ()
     local_name_words: tuple = ()
+    label: str = ""          # its short name on the device's screens, Light: a word of 1 to 5 letters
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -908,7 +909,7 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 entry.get("location_index", ""), entry.get("location_lists", ""),
                                 entry.get("landfall_range", 0), tuple(entry.get("local_seamark_types", [])),
                                 tuple(entry.get("local_categories", [])), tuple(entry.get("local_characters", [])),
-                                tuple(entry.get("local_name_words", [])))
+                                tuple(entry.get("local_name_words", [])), entry.get("label", ""))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -925,6 +926,10 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         if not re.match(r"^[a-z0-9-]{1,24}\.bin$", collection.location_lists) or collection.location_lists in type_files:
             problems.append(f"{what}: location_lists {collection.location_lists!r} is not a short .bin name of its own")
+
+        if not re.match(r"^[A-Z][a-z]{0,4}$", str(collection.label)):
+            problems.append(f"{what}: label {collection.label!r} is not a capitalised word of 1 to 5 letters, for the "
+                            f"device's short names (Light idx)")
 
         source = sources.get(collection.source)
 
@@ -977,11 +982,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
     files = Counter(f for c in collections for f in (c.file, c.index, c.location_index, c.location_lists))
     problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
 
-    # The device keeps what it knows of each data file by its file type (NaviPuter records.h, copy_health): until that
-    # is kept by the file, one collection only
-    if len(collections) > 1:
-        problems.append(f"{where}: {len(collections)} collections, but the device tells the copies of background "
-                        f"files apart by their file type, so one only, until it keeps them by the file")
+    labels = Counter(c.label for c in collections)
+    problems += [f"{where}: label {label} is given twice" for label, count in labels.items() if count > 1]
 
     for source in sources.values():
         if source.collection and source.collection not in {c.name for c in collections}:

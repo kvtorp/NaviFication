@@ -6,6 +6,7 @@
 # copied, and the copy is used (NaviPuter info/lights.md).
 #
 # name: snake_case, the collection's key
+# label: its short name on the device's screens, a capitalised word of 1 to 5 letters: Light, as in Light idx
 # file: its places' file on the card, in each copy folder of the set
 # index: its name index's file, beside it
 # location_index: its location index's file, beside it, the places by their location hash (the user, 2026-12-18)
@@ -67,6 +68,7 @@
 # Still open: a light far up a river, seen far, named as a lighthouse, which only the coastline could tell.
 [[collection]]
 name = "lights"
+label = "Light"
 file = "lights.bin"
 index = "lights.idx"
 location_index = "lights-loc.idx"

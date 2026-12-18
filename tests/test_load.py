@@ -364,7 +364,8 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("decisions/collections.toml", "same_place = 150", "same_place = 150\narea = [[35.0, 1.0], [36.0, 2.0]]")
         self.assert_refused("the area is not three or more")
 
-    def test_two_collections(self):
+    def test_two_collections_of_one_label(self):
+        # Several collections may be, each its own files and label (NaviPuter keeps the health of each file)
         path = os.path.join(self.root, "decisions", "collections.toml")
 
         with open(path, encoding="utf-8") as f:
@@ -380,7 +381,7 @@ class BrokenDefinitions(unittest.TestCase):
             f.write('\n[osm_more]\nfile = "osm-more-{date}.json"\nurl = "https://qlever.dev/api/osm-planet"\n'
                     'collection = "more"\n')
 
-        self.assert_refused("one only")
+        self.assert_refused("label Light is given twice")
 
     def test_background_type_with_a_file(self):
         self.replace("file_types.toml", 'name = "BACKGROUND_INDEX"', 'name = "BACKGROUND_INDEX"\nfile = "x.idx"')
