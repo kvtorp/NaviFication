@@ -262,6 +262,16 @@ class Collection:
     local_name_words: tuple = ()
     label: str = ""          # its short name on the device's screens, Light: a word of 1 to 5 letters
     mark: str = ""           # the character a place of it is marked by in a list of places of every kind, *
+    lit: bool = False        # any element showing a light (a light's character on the map) taken too
+    left_out_types: tuple = ()  # seamark types never taken, lit or not: the buoys but the cardinal marks
+    beside: str = ""         # a collection whose places this one leaves to it: the navigational lights the lighthouses'
+    tags: tuple = ()         # "key=value" tags whose elements are taken too: leisure=marina
+    kind_words: tuple = ()   # ("key=value", word): what a place is, the first its group's tags have: Marina, Anchorage
+    entrance_lights: tuple = ()     # collections whose places may be a harbour's entrance light, its position
+    entrance_within: float = 0      # metres: how far from a harbour's middle its entrance light may be
+    unnamed: str = "Light"   # the word a place with no name is called by, with its whole degrees: Light 54N132W
+    index_unnamed: bool = True      # whether a place with no name is found by that name, else by its number alone
+    radio_tags: tuple = ()   # the tags a place's VHF channel is read from, the first it has
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -916,7 +926,12 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 entry.get("landfall_range", 0), tuple(entry.get("local_seamark_types", [])),
                                 tuple(entry.get("local_categories", [])), tuple(entry.get("local_characters", [])),
                                 tuple(entry.get("local_name_words", [])), entry.get("label", ""),
-                                entry.get("mark", ""))
+                                entry.get("mark", ""), bool(entry.get("lit", False)),
+                                tuple(entry.get("left_out_types", [])), entry.get("beside", ""),
+                                tuple(entry.get("tags", [])), tuple(tuple(k) for k in entry.get("kind_words", [])),
+                                tuple(entry.get("entrance_lights", [])), entry.get("entrance_within", 0),
+                                entry.get("unnamed", "Light"), bool(entry.get("index_unnamed", True)),
+                                tuple(entry.get("radio_tags", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -982,8 +997,27 @@ def load_collections(root, file_types, data_sets, sources, problems):
         if not collection.shown_name or not set(collection.shown_name) <= set(collection.index_names):
             problems.append(f"{what}: no shown_name, or one not among the index_names, so not found by its name")
 
-        if not collection.seamark_types and not collection.structures:
-            problems.append(f"{what}: takes nothing, neither seamark types nor structures")
+        if not collection.seamark_types and not collection.structures and not collection.lit and not collection.tags:
+            problems.append(f"{what}: takes nothing, neither seamark types nor structures, lights nor tags")
+
+        tag_pattern = re.compile(r"^[a-z_:0-9]+=[A-Za-z_0-9:;-]+$")
+
+        if not all(isinstance(t, str) and tag_pattern.match(t) for t in collection.tags):
+            problems.append(f"{what}: tags are not key=value")
+
+        if not all(len(k) == 2 and tag_pattern.match(str(k[0])) and isinstance(k[1], str) and 0 < len(k[1]) <= 12
+                   for k in collection.kind_words):
+            problems.append(f"{what}: kind_words are not (key=value, a word of at most 12 characters)")
+
+        if set(collection.left_out_types) & set(collection.seamark_types):
+            problems.append(f"{what}: a seamark type both taken and left out")
+
+        if not re.match(r"^[A-Z][A-Za-z]{0,7}$", str(collection.unnamed)):
+            problems.append(f"{what}: unnamed {collection.unnamed!r} is not a capitalised word of at most 8 letters")
+
+        if collection.entrance_lights and not (isinstance(collection.entrance_within, (int, float))
+                                               and 0 < collection.entrance_within <= 5000):
+            problems.append(f"{what}: entrance_within {collection.entrance_within!r} is not 1 to 5000 metres")
 
         if not isinstance(collection.same_place, (int, float)) or not 0 < collection.same_place <= 1000:
             problems.append(f"{what}: same_place {collection.same_place!r} is not 1 to 1000 metres")
@@ -992,6 +1026,16 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
     files = Counter(f for c in collections for f in (c.file, c.index, c.location_index, c.location_lists))
     problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
+
+    names = [c.name for c in collections]
+
+    # A collection's beside and entrance lights come before it, as the pipeline makes them in order
+    for number, collection in enumerate(collections):
+        before = set(names[:number])
+
+        for other in ([collection.beside] if collection.beside else []) + list(collection.entrance_lights):
+            if other not in before:
+                problems.append(f"{where}: {collection.name}: {other!r} is no collection before it")
 
     marks = Counter(c.mark for c in collections)
     problems += [f"{where}: mark {mark} is given twice" for mark, count in marks.items() if count > 1]

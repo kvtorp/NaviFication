@@ -36,6 +36,17 @@ file = "osm-lights-{date}.json"
 url = "https://qlever.dev/api/osm-planet"
 collection = "lights"
 
+# The navigational lights and the cardinal marks, and the harbours of refuge, alike (decisions/collections.toml)
+[osm_aids]
+file = "osm-aids-{date}.json"
+url = "https://qlever.dev/api/osm-planet"
+collection = "aids"
+
+[osm_harbours]
+file = "osm-harbours-{date}.json"
+url = "https://qlever.dev/api/osm-planet"
+collection = "harbours"
+
 # The lights the map leaves out (the user, 2026-12-17: Cap Spartel, a lighthouse on the map with no light): the
 # Wikidata items of the map's lighthouses, by their wikidata tags, with their light characteristic (P1030), focal
 # height (P2923), range (P2929), Admiralty number (P3562), and whether they have ended (P576, P582, P3999). Taken

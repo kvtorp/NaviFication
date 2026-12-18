@@ -115,3 +115,110 @@ place_words = [
     "Monte", "Mont", "Mount", "Morro", "Roca", "Rocher", "Scoglio", "Secca", "Banco", "Bank",
     "Molo", "Mole", "Moll", "Pier", "Jetty", "Dique", "Diga", "Espigon",
 ]
+
+# The navigational lights (the user, 2026-12-18): every fixed light that is not a lighthouse, the harbour, channel,
+# range and leading lights, the beacons' lights, and the local aids the lights above leave out; and the cardinal
+# marks, buoys and beacons, lit or not, as they tend to matter. Other buoys are not taken yet: they drag, are moved and
+# change with the season, and a buoy's place copied from the map months ago is no place to trust. What helps a
+# navigator who has got lost find themselves again: Formentor's Fl(4) W 20s told from Punta Nati's Fl(3+1) W 20s, or
+# any other light near. A place of the lights above is not one of these (beside): a light is in one list or the other.
+# A light without a name is called Light and its whole degrees, as the lights' are, and found by its number alone, as
+# so many have none. The marks are + (decided by me, 2026-12-19: to be confirmed)
+[[collection]]
+name = "aids"
+label = "Aid"
+mark = "+"
+file = "aids.bin"
+index = "aids.idx"
+location_index = "aids-loc.idx"
+location_lists = "aids-loc.bin"
+source = "osm_aids"
+sets = ["sd"]
+seamark_types = ["buoy_cardinal", "beacon_cardinal"]
+structures = false
+lit = true
+left_out_types = [
+    "buoy_lateral", "buoy_safe_water", "buoy_special_purpose", "buoy_isolated_danger", "buoy_installation",
+    "buoy_spar", "mooring",
+]
+beside = "lights"
+same_place = 30
+index_unnamed = false
+name_words = [
+    "Lighthouse", "Light", "Leuchtturm", "Leuchtfeuer", "Fyr", "Fyrtarn", "Fyrtaarn", "Fyrtorn", "Majakka",
+    "Vuurtoren", "Phare", "Faro", "Farol", "Far", "Fari", "Pharos", "Fanari", "Fener", "Feneri", "Fanal",
+    "Svjetionik", "Svetilnik", "Svetionik", "Latarnia", "Majak", "Mayak", "Majaka", "Tuletorn", "Farolete",
+    "Baliza",
+]
+shown_name = ["seamark:name", "name:en", "name", "int_name"]
+index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
+filler_words = [
+    "de", "di", "da", "do", "du", "del", "dell", "della", "dello", "delle", "dei", "degli", "des", "dos", "das",
+    "d", "l", "la", "le", "les", "lo", "los", "las", "el", "il", "of", "the", "van", "von", "der", "den", "het",
+    "na", "nad", "u", "w", "i", "e", "y", "et", "and", "tis", "tou", "ton", "tes", "al", "ye",
+]
+place_words = [
+    "Cabo", "Cap", "Cape", "Capo", "Kap", "Kapp", "Akra", "Akrotirio", "Burun", "Burnu", "Rt", "Mys", "Ras", "Rass",
+    "Punta", "Ponta", "Pointe", "Point", "Pta", "Head", "Ness", "Nes",
+    "Isla", "Islote", "Isola", "Isolotto", "Ile", "Ilot", "Ilha", "Ilheu", "Island", "Islet", "Isle", "Insel",
+    "Nisos", "Nisida", "Ada", "Adasi", "Otok", "Otocic", "Holm", "Holmen", "Oy", "Oya", "Saari", "Ostrov",
+    "Jazirat", "Jazireh",
+    "Puerto", "Porto", "Port", "Harbour", "Harbor", "Hafen", "Havn", "Hamn",
+    "Monte", "Mont", "Mount", "Morro", "Roca", "Rocher", "Scoglio", "Secca", "Banco", "Bank",
+    "Molo", "Mole", "Moll", "Pier", "Jetty", "Dique", "Diga", "Espigon",
+]
+
+# The harbours of refuge (the user, 2026-12-18): the marinas, the harbours and the anchorages, as a list of where to
+# go when one must, the anchorages among them. A harbour is given where it is traditionally reported, at its entrance
+# light, even where for reasons of geography that light stands at the start of a channel leading to it: the light of
+# the lights or the navigational lights nearest its middle, within entrance_within, else its middle. Its description
+# says what it is, the first of kind_words its tags have, and its VHF channel and berths where the map knows them.
+# One without a name is called by what it is and its whole degrees, Anchorage 39N3E, and found by its number alone. The
+# mark is # (decided by me, 2026-12-19: to be confirmed)
+[[collection]]
+name = "harbours"
+label = "Harb"
+mark = "#"
+file = "harbours.bin"
+index = "harbours.idx"
+location_index = "harbours-loc.idx"
+location_lists = "harbours-loc.bin"
+source = "osm_harbours"
+sets = ["sd"]
+seamark_types = ["harbour", "anchorage"]
+structures = false
+tags = ["leisure=marina"]
+same_place = 400
+entrance_lights = ["lights", "aids"]
+entrance_within = 1500
+unnamed = "Harbour"
+index_unnamed = false
+radio_tags = ["vhf", "contact:vhf", "seamark:radio_station:channel", "vhf_channel"]
+kind_words = [
+    ["leisure=marina", "Marina"],
+    ["seamark:harbour:category=marina", "Marina"],
+    ["seamark:harbour:category=marina_no_facilities", "Marina"],
+    ["seamark:harbour:category=fishing", "Fishing hbr"],
+    ["seamark:harbour:category=ferry", "Ferry port"],
+    ["seamark:harbour:category=passenger", "Ferry port"],
+    ["seamark:harbour:category=container", "Port"],
+    ["seamark:harbour:category=cargo", "Port"],
+    ["seamark:harbour:category=bulk", "Port"],
+    ["seamark:harbour:category=tanker", "Port"],
+    ["seamark:harbour:category=roro", "Port"],
+    ["seamark:harbour:category=naval", "Naval port"],
+    ["seamark:type=harbour", "Harbour"],
+    ["seamark:type=anchorage", "Anchorage"],
+]
+shown_name = ["seamark:name", "name:en", "name", "int_name"]
+index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
+filler_words = [
+    "de", "di", "da", "do", "du", "del", "dell", "della", "dello", "delle", "dei", "degli", "des", "dos", "das",
+    "d", "l", "la", "le", "les", "lo", "los", "las", "el", "il", "of", "the", "van", "von", "der", "den", "het",
+    "na", "nad", "u", "w", "i", "e", "y", "et", "and", "tis", "tou", "ton", "tes", "al", "ye",
+]
+place_words = [
+    "Puerto", "Porto", "Port", "Harbour", "Harbor", "Hafen", "Havn", "Hamn", "Marina", "Darsena", "Club",
+    "Nautico", "Nautic", "Yacht", "Port-de-plaisance", "Fondeadero", "Anchorage", "Mouillage", "Ankerplatz",
+    "Cala", "Baia", "Bahia", "Bay", "Baie", "Bucht", "Ormos", "Limani", "Liman", "Luka", "Uvala", "Lima",
+]

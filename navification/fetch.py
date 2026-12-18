@@ -154,11 +154,21 @@ def seed(key, path, definitions=None):
 
 
 def selection(collection):
-    """The SPARQL pattern of a collection's elements: its seamark types, and its structures if taken."""
+    """
+    The SPARQL pattern of a collection's elements: its seamark types, its structures if taken, the elements showing a
+    light if it takes them (a light's character, of the one light or the first), and its tags.
+    """
     kinds = [f'{{ ?o osmkey:seamark:type "{kind}" }}' for kind in collection.seamark_types]
 
     if collection.structures:
         kinds.append('{ ?o osmkey:man_made "lighthouse" }')
+
+    if collection.lit:
+        kinds += ["{ ?o osmkey:seamark:light:character ?lit }", "{ ?o osmkey:seamark:light:1:character ?lit }"]
+
+    for tag in collection.tags:
+        key, value = tag.split("=", 1)
+        kinds.append(f'{{ ?o osmkey:{key} "{value}" }}')
 
     return " UNION ".join(kinds)
 
