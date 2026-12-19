@@ -261,7 +261,7 @@ class Collection:
     local_characters: tuple = ()
     local_name_words: tuple = ()
     label: str = ""          # its short name on the device's screens, Light: a word of 1 to 5 letters
-    mark: str = ""           # the character a place of it is marked by in a list of places of every kind, *
+    mark: str = ""           # what a place of it is marked by in a list of places of every kind: *, or an icon
     lit: bool = False        # any element showing a light (a light's character on the map) taken too
     left_out_types: tuple = ()  # seamark types never taken, lit or not: the buoys but the cardinal marks
     beside: str = ""         # a collection whose places this one leaves to it: the navigational lights the lighthouses'
@@ -914,6 +914,16 @@ def load_sources(root, problems):
 # screen, no letter or digit, none the navigator's own waypoints have (a space)
 MARKS = "*+#!%&^~"
 
+# The device's own glyphs, drawn by the user (2026-12-19), a mark each: their code points, in Unicode's Private Use
+# Area, as no font has them. NaviPuter's tools/make_navi_font.py puts each into the screen font from its
+# assets/<name>.png, 10 by 18 px, white on black; a collection's mark may be one by its name
+ICONS = {"lighthouse": 0xE000, "light": 0xE001, "anchor": 0xE002}
+
+
+def mark_text(mark):
+    """The text a mark is shown as: its character, or its icon's."""
+    return chr(ICONS[mark]) if mark in ICONS else mark
+
 
 def load_collections(root, file_types, data_sets, sources, problems):
     where = "decisions/collections.toml"
@@ -968,9 +978,11 @@ def load_collections(root, file_types, data_sets, sources, problems):
             problems.append(f"{what}: label {collection.label!r} is not a capitalised word of 1 to 5 letters, for the "
                             f"device's short names (Light idx)")
 
-        if not (isinstance(collection.mark, str) and len(collection.mark) == 1 and collection.mark in MARKS):
-            problems.append(f"{what}: mark {collection.mark!r} is not one of {MARKS}, a character the screen shows "
-                            f"plainly that is no letter or digit, as a name begins with one")
+        plain = isinstance(collection.mark, str) and len(collection.mark) == 1 and collection.mark in MARKS
+        if not plain and collection.mark not in ICONS:
+            problems.append(f"{what}: mark {collection.mark!r} is neither one of {MARKS}, a character the screen "
+                            f"shows plainly that is no letter or digit, as a name begins with one, nor an icon of "
+                            f"{sorted(ICONS)}")
 
         source = sources.get(collection.source)
 

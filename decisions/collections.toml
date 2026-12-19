@@ -8,8 +8,9 @@
 # name: snake_case, the collection's key
 # label: its short name on the device's screens, a capitalised word of 1 to 5 letters: Light, as in Light idx
 # title: what its places are, for the README of the licences on the card: the lighthouses of the world
-# mark: the character its places are marked by in a list of places of every kind (Nearby, Find), one of load.py's
-#   MARKS; the lights' * (the user, 2026-12-18)
+# mark: what its places are marked by in a list of places of every kind (Nearby, Find): one of load.py's MARKS, or
+#   one of its ICONS by name, the user's own glyphs (2026-12-19): the lighthouses' lighthouse, the aids' light, the
+#   harbours' anchor
 # file: its places' file on the card, in each copy folder of the set
 # index: its name index's file, beside it; left out, the collection is not looked up by name, only seen near
 # location_index: its location index's file, beside it, the places by their location hash (the user, 2026-12-18)
@@ -78,7 +79,7 @@
 name = "lights"
 title = "the lighthouses of the world"
 label = "Light"
-mark = "*"
+mark = "lighthouse"
 file = "lights.bin"
 index = "lights.idx"
 location_index = "lights-loc.idx"
@@ -129,14 +130,13 @@ place_words = [
 # change with the season, and a buoy's place copied from the map months ago is no place to trust. What helps a
 # navigator who has got lost find themselves again: Formentor's Fl(4) W 20s told from Punta Nati's Fl(3+1) W 20s, or
 # any other light near. A place of the lights above is not one of these (beside): a light is in one list or the other.
-# A light without a name is called Light and its whole degrees, as the lights' are. The mark is + (the user,
-# 2026-12-19: icons of their own to come). No name index (the user, 2026-12-19): a light is not looked for by its
+# A light without a name is called Light and its whole degrees, as the lights' are. No name index (the user, 2026-12-19): a light is not looked for by its
 # name, but seen near, in Nearby; the index took 41 MB of a copy's 104.
 [[collection]]
 name = "aids"
 title = "the navigational lights and the cardinal marks of the world"
 label = "Aid"
-mark = "+"
+mark = "light"
 file = "aids.bin"
 location_index = "aids-loc.idx"
 location_lists = "aids-loc.bin"
@@ -190,13 +190,12 @@ place_words = [
 # Marina Badalona as Badalona, badalonamarina. A name that is not a town's is kept, and found by the nearest town too,
 # Port Vell as portvell and barcelonaportvel. Places of the same name within merge_within are one, of the first kind
 # of kind_words among them: one Port d'Andratx.
-# One without a name is called by what it is and its whole degrees, Marina 39N3E, and found by its number alone. The
-# mark is # (the user, 2026-12-19: icons of their own to come)
+# One without a name is called by what it is and its whole degrees, Marina 39N3E, and found by its number alone.
 [[collection]]
 name = "harbours"
 title = "the harbours, marinas and anchorages of the world"
 label = "Harb"
-mark = "#"
+mark = "anchor"
 file = "harbours.bin"
 index = "harbours.idx"
 location_index = "harbours-loc.idx"

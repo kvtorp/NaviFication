@@ -8,7 +8,7 @@ import shutil
 import tempfile
 import unittest
 
-from navification.load import ROOT, DefinitionError, load
+from navification.load import ROOT, DefinitionError, load, mark_text
 
 
 class RealDefinitions(unittest.TestCase):
@@ -131,6 +131,10 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(aids.index, "")
         self.assertEqual((harbours.town_kinds, harbours.merge_within), (("city", "town", "village"), 3000))
         self.assertEqual(harbours.unindexed_kinds, ("Anchorage",))
+        # Each marked by the user's own icon
+        self.assertEqual((lights.mark, aids.mark, harbours.mark), ("lighthouse", "light", "anchor"))
+        self.assertEqual(mark_text(harbours.mark), "")
+        self.assertEqual(mark_text("*"), "*")
         lights_source = self.definitions.sources[lights.light_source]
         self.assertEqual((lights_source.kind, lights_source.collection), ("wikidata", "lights"))
 
@@ -409,6 +413,14 @@ class BrokenDefinitions(unittest.TestCase):
     def test_same_layout_of_nothing(self):
         self.replace("formats/background_index.toml", 'same_layout_as = "index"', 'same_layout_as = "nothing"')
         self.assert_refused("is not a format with a layout of its own")
+
+    def test_mark_of_no_icon(self):
+        self.replace("decisions/collections.toml", 'mark = "lighthouse"', 'mark = "tower"')
+        self.assert_refused("mark 'tower' is neither")
+
+    def test_mark_of_a_letter(self):
+        self.replace("decisions/collections.toml", 'mark = "lighthouse"', 'mark = "L"')
+        self.assert_refused("mark 'L' is neither")
 
     def test_collection_taking_nothing(self):
         self.replace("decisions/collections.toml",
