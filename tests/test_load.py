@@ -125,6 +125,12 @@ class RealDefinitions(unittest.TestCase):
         self.assertNotIn("name:pl", lights.index_names)
         source = self.definitions.sources[lights.source]
         self.assertEqual((source.collection, source.size, source.sha256), ("lights", 0, ""))
+        # The navigational lights are seen near, not looked up by name; the harbours named as their towns
+        aids = next(c for c in self.definitions.collections if c.name == "aids")
+        harbours = next(c for c in self.definitions.collections if c.name == "harbours")
+        self.assertEqual(aids.index, "")
+        self.assertEqual((harbours.town_kinds, harbours.merge_within), (("city", "town", "village"), 3000))
+        self.assertNotIn("anchorage", harbours.seamark_types)
         lights_source = self.definitions.sources[lights.light_source]
         self.assertEqual((lights_source.kind, lights_source.collection), ("wikidata", "lights"))
 
@@ -323,6 +329,14 @@ class BrokenDefinitions(unittest.TestCase):
     def test_collection_index_with_the_body_index_name(self):
         self.replace("decisions/collections.toml", 'index = "lights.idx"', 'index = "body.idx"')
         self.assert_refused("is not a short .idx name of its own")
+
+    def test_towns_too_far(self):
+        self.replace("decisions/collections.toml", "towns_within = 10000", "towns_within = 50000")
+        self.assert_refused("towns_within is not 1 to 20000 metres")
+
+    def test_merge_too_far(self):
+        self.replace("decisions/collections.toml", "merge_within = 3000", "merge_within = 30000")
+        self.assert_refused("merge_within 30000 is not 0 to 10000 metres")
 
     def test_collection_without_its_snapshot(self):
         self.replace("decisions/collections.toml", 'source = "osm_lights"', 'source = "de440"')

@@ -274,6 +274,11 @@ class Collection:
     radio_tags: tuple = ()   # the tags a place's VHF channel is read from, the first it has
     open_kinds: tuple = ()   # the kind_words of places with no entrance, given where they are: Anchorage
     title: str = ""          # what its places are, for the licences' README: the lighthouses of the world
+    town_kinds: tuple = ()   # the place=* values of the towns near a place, for its name: city, town, village
+    towns_within: float = 0  # metres: how far a town may be
+    towns_count: int = 0     # the most towns taken near a place, the nearest
+    entrance_words: tuple = ()      # words in a light's name that make it an entrance light, preferred: Bocana, Head
+    merge_within: float = 0  # metres: places of the same name this near are one
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -934,7 +939,9 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 tuple(entry.get("entrance_lights", [])), entry.get("entrance_within", 0),
                                 entry.get("unnamed", "Light"), bool(entry.get("index_unnamed", True)),
                                 tuple(entry.get("radio_tags", [])), tuple(entry.get("open_kinds", [])),
-                                entry.get("title", ""))
+                                entry.get("title", ""), tuple(entry.get("town_kinds", [])),
+                                entry.get("towns_within", 0), entry.get("towns_count", 0),
+                                tuple(entry.get("entrance_words", [])), entry.get("merge_within", 0))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -943,7 +950,10 @@ def load_collections(root, file_types, data_sets, sources, problems):
         if not re.match(r"^[a-z0-9-]{1,24}\.bin$", collection.file) or collection.file in type_files:
             problems.append(f"{what}: file {collection.file!r} is not a short .bin name of its own")
 
-        if not re.match(r"^[a-z0-9-]{1,24}\.idx$", collection.index) or collection.index in type_files:
+        # A collection without a name index is not looked up by name, only seen near (the user, 2026-12-19: the
+        # navigational lights)
+        if collection.index and (not re.match(r"^[a-z0-9-]{1,24}\.idx$", collection.index)
+                                 or collection.index in type_files):
             problems.append(f"{what}: index {collection.index!r} is not a short .idx name of its own")
 
         if not re.match(r"^[a-z0-9-]{1,24}\.idx$", collection.location_index) or collection.location_index in type_files:
@@ -997,7 +1007,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
             if not all(isinstance(w, str) and w and " " not in w for w in getattr(collection, kind)):
                 problems.append(f"{what}: {kind} are not single words")
 
-        if not collection.shown_name or not set(collection.shown_name) <= set(collection.index_names):
+        if collection.index and (not collection.shown_name
+                                 or not set(collection.shown_name) <= set(collection.index_names)):
             problems.append(f"{what}: no shown_name, or one not among the index_names, so not found by its name")
 
         if not collection.seamark_types and not collection.structures and not collection.lit and not collection.tags:
@@ -1028,12 +1039,26 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                                and 0 < collection.entrance_within <= 5000):
             problems.append(f"{what}: entrance_within {collection.entrance_within!r} is not 1 to 5000 metres")
 
+        if collection.town_kinds and not (isinstance(collection.towns_within, (int, float))
+                                          and 0 < collection.towns_within <= 20000
+                                          and isinstance(collection.towns_count, int) and 0 < collection.towns_count <= 10):
+            problems.append(f"{what}: towns_within is not 1 to 20000 metres, or towns_count not 1 to 10")
+
+        if not all(isinstance(w, str) and re.match(r"^[a-z]+$", w) for w in collection.town_kinds):
+            problems.append(f"{what}: town_kinds are not place=* values")
+
+        if not all(isinstance(w, str) and w and " " not in w for w in collection.entrance_words):
+            problems.append(f"{what}: entrance_words are not single words")
+
+        if not isinstance(collection.merge_within, (int, float)) or not 0 <= collection.merge_within <= 10000:
+            problems.append(f"{what}: merge_within {collection.merge_within!r} is not 0 to 10000 metres")
+
         if not isinstance(collection.same_place, (int, float)) or not 0 < collection.same_place <= 1000:
             problems.append(f"{what}: same_place {collection.same_place!r} is not 1 to 1000 metres")
 
         collections.append(collection)
 
-    files = Counter(f for c in collections for f in (c.file, c.index, c.location_index, c.location_lists))
+    files = Counter(f for c in collections for f in (c.file, c.index, c.location_index, c.location_lists) if f)
     problems += [f"{where}: file {name} is given twice" for name, count in files.items() if count > 1]
 
     names = [c.name for c in collections]

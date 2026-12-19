@@ -11,7 +11,7 @@
 # mark: the character its places are marked by in a list of places of every kind (Nearby, Find), one of load.py's
 #   MARKS; the lights' * (the user, 2026-12-18)
 # file: its places' file on the card, in each copy folder of the set
-# index: its name index's file, beside it
+# index: its name index's file, beside it; left out, the collection is not looked up by name, only seen near
 # location_index: its location index's file, beside it, the places by their location hash (the user, 2026-12-18)
 # location_lists: the lists of places the location index leads to, beside it
 # source: its snapshot in sources.toml, the map as it was on the day it was taken, afresh at every build
@@ -41,6 +41,10 @@
 #   is a cape, Ras el Hadd found as Hadd Ras; Mys a cape and Ostrov an island in Russian and Ukrainian; Jazirat
 #   (Arabic) and Jazireh (Persian, with ye, its "of") an island. Farolete is a small lighthouse, Baliza a beacon
 #   (2026-12-17)
+# town_kinds, towns_within, towns_count: the towns a place's name is read against (place=* values), the towns_count
+#   nearest within towns_within metres, from the map's spatial search
+# entrance_words: words in a light's name that make it a harbour's entrance light, preferred to the nearest
+# merge_within: metres; places of the same name this near are one
 
 # The lighthouses and major lights of the world (2026-12-17, the user: "only stuff that actually has lights on"). The
 # Mediterranean of the first night was a limit set by the pilots and charts at hand, not by the use. Taken: what shows
@@ -124,15 +128,15 @@ place_words = [
 # change with the season, and a buoy's place copied from the map months ago is no place to trust. What helps a
 # navigator who has got lost find themselves again: Formentor's Fl(4) W 20s told from Punta Nati's Fl(3+1) W 20s, or
 # any other light near. A place of the lights above is not one of these (beside): a light is in one list or the other.
-# A light without a name is called Light and its whole degrees, as the lights' are, and found by its number alone, as
-# so many have none. The marks are + (decided by me, 2026-12-19: to be confirmed)
+# A light without a name is called Light and its whole degrees, as the lights' are. The mark is + (the user,
+# 2026-12-19: icons of their own to come). No name index (the user, 2026-12-19): a light is not looked for by its
+# name, but seen near, in Nearby; the index took 41 MB of a copy's 104.
 [[collection]]
 name = "aids"
 title = "the navigational lights and the cardinal marks of the world"
 label = "Aid"
 mark = "+"
 file = "aids.bin"
-index = "aids.idx"
 location_index = "aids-loc.idx"
 location_lists = "aids-loc.bin"
 source = "osm_aids"
@@ -154,7 +158,6 @@ name_words = [
     "Baliza",
 ]
 shown_name = ["seamark:name", "name:en", "name", "int_name"]
-index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
 filler_words = [
     "de", "di", "da", "do", "du", "del", "dell", "della", "dello", "delle", "dei", "degli", "des", "dos", "das",
     "d", "l", "la", "le", "les", "lo", "los", "las", "el", "il", "of", "the", "van", "von", "der", "den", "het",
@@ -171,17 +174,25 @@ place_words = [
     "Molo", "Mole", "Moll", "Pier", "Jetty", "Dique", "Diga", "Espigon",
 ]
 
-# The harbours of refuge (the user, 2026-12-18): the marinas, the harbours and the anchorages, as a list of where to
-# go when one must, the anchorages among them. A harbour is given where it is traditionally reported, at its entrance
+# The harbours of refuge (the user, 2026-12-18): the marinas and the harbours, as a list of where to go when one must.
+# The anchorages left out (the user, 2026-12-19: "not much point in adding every anchorage"; 3820, 2167 of them
+# without a name). A harbour is given where it is traditionally reported, at its entrance
 # light, even where for reasons of geography that light stands at the start of a channel leading to it: the light of
 # the lights or the navigational lights nearest its middle, within entrance_within, else its middle. Its description
 # says what it is, the first of kind_words its tags have, and its VHF channel and berths where the map knows them.
-# An anchorage has no entrance, and is given where it is (open_kinds).
-# One without a name is called by what it is and its whole degrees, Anchorage 39N3E, and found by its number alone. The
-# mark is # (decided by me, 2026-12-19: to be confirmed)
+# The entrance light (the user, 2026-12-19): a lighthouse first, as Port d'Andratx's breakwater light before its red
+# and green entrance lights; then a light whose name says it is an entrance's (entrance_words); then the nearest.
+# A harbour is named as the town it is of (the user, 2026-12-19): the words for a harbour and the small words taken
+# out (place_words, filler_words), and what is left, or the name itself, a town of town_kinds near (the towns_count
+# nearest within towns_within, from the map's spatial search): shown as the town, found as the town and its kind,
+# Marina Badalona as Badalona, badalonamarina. A name that is not a town's is kept, and found by the nearest town too,
+# Port Vell as portvell and barcelonaportvel. Places of the same name within merge_within are one, of the first kind
+# of kind_words among them: one Port d'Andratx.
+# One without a name is called by what it is and its whole degrees, Marina 39N3E, and found by its number alone. The
+# mark is # (the user, 2026-12-19: icons of their own to come)
 [[collection]]
 name = "harbours"
-title = "the harbours, marinas and anchorages of the world"
+title = "the harbours and marinas of the world"
 label = "Harb"
 mark = "#"
 file = "harbours.bin"
@@ -190,7 +201,7 @@ location_index = "harbours-loc.idx"
 location_lists = "harbours-loc.bin"
 source = "osm_harbours"
 sets = ["sd"]
-seamark_types = ["harbour", "anchorage"]
+seamark_types = ["harbour"]
 structures = false
 tags = ["leisure=marina"]
 same_place = 400
@@ -199,7 +210,14 @@ entrance_within = 1500
 unnamed = "Harbour"
 index_unnamed = false
 radio_tags = ["vhf", "contact:vhf", "seamark:radio_station:channel", "vhf_channel"]
-open_kinds = ["Anchorage"]
+town_kinds = ["city", "town", "village"]
+towns_within = 10000
+towns_count = 5
+entrance_words = [
+    "Bocana", "Entrada", "Entrance", "Ingresso", "Entree", "Einfahrt", "Indsejling", "Inlopp", "Head", "Mole", "Molo",
+    "Moll", "Dique", "Diga", "Espigon", "Breakwater", "Pier", "Jetty", "Mole-head", "Testata",
+]
+merge_within = 3000
 kind_words = [
     ["leisure=marina", "Marina"],
     ["seamark:harbour:category=marina", "Marina"],
@@ -214,7 +232,6 @@ kind_words = [
     ["seamark:harbour:category=roro", "Port"],
     ["seamark:harbour:category=naval", "Naval port"],
     ["seamark:type=harbour", "Harbour"],
-    ["seamark:type=anchorage", "Anchorage"],
 ]
 shown_name = ["seamark:name", "name:en", "name", "int_name"]
 index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
@@ -227,4 +244,7 @@ place_words = [
     "Puerto", "Porto", "Port", "Harbour", "Harbor", "Hafen", "Havn", "Hamn", "Marina", "Darsena", "Club",
     "Nautico", "Nautic", "Yacht", "Port-de-plaisance", "Fondeadero", "Anchorage", "Mouillage", "Ankerplatz",
     "Cala", "Baia", "Bahia", "Bay", "Baie", "Bucht", "Ormos", "Limani", "Liman", "Luka", "Uvala", "Lima",
+    "Real", "Reial", "Vela", "Nautique", "Nautica", "Nautic", "Sailing", "Boat", "Deportivo", "Esportiu",
+    "Turistico", "Pesquero", "Plaisance", "Yachthafen", "Sportboothafen", "Jachthaven", "Gasthafen", "Gasthamn",
+    "Lystbadehavn", "Bathamn", "Haven", "Port-de-peche", "Fishing", "Ferry", "Basin", "Dock", "Docks",
 ]

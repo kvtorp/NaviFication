@@ -252,7 +252,48 @@ def snapshot_elements(url, collection):
             element["tags"][urllib.parse.unquote(row["k"]["value"][len(TAG_KEY):])] = row["v"]["value"]
 
     print(f"  {len(centres)} elements on the planet, {len(elements)} in the box", file=sys.stderr)
+
+    if collection.town_kinds:
+        near_towns(url, collection, pattern, elements)
+
     return [elements[k] for k in sorted(elements)]
+
+
+# QLever's spatial search (https://github.com/ad-freiburg/qlever/wiki/GeoSPARQL-support-in-QLever): the nearest of one
+# set of geometries to each of another
+SPATIAL_SEARCH = "https://qlever.cs.uni-freiburg.de/spatialSearch/"
+
+
+def near_towns(url, collection, pattern, elements):
+    """
+    Each element's towns, for its name (decisions/collections.toml, town_kinds): the towns_count nearest within
+    towns_within, as [name, kind, metres], the nearest first, in its "towns"; none, [], where none is near.
+    """
+    kinds = " ".join(f'"{kind}"' for kind in collection.town_kinds)
+    query = (SPARQL_PREFIXES + f"PREFIX qlss: <{SPATIAL_SEARCH}> "
+             f"SELECT DISTINCT ?o ?name ?kind ?km WHERE {{ {pattern} ?o geo:hasGeometry ?g . ?g geo:asWKT ?w . "
+             f"BIND(geof:centroid(?w) AS ?c) "
+             f"SERVICE qlss: {{ _:config qlss:algorithm qlss:s2 ; qlss:left ?c ; qlss:right ?tc ; "
+             f"qlss:numNearestNeighbors {collection.towns_count} ; qlss:maxDistance {int(collection.towns_within)} ; "
+             f"qlss:payload ?name, ?kind ; qlss:bindDistance ?km . "
+             f"{{ ?t osmkey:place ?kind . VALUES ?kind {{ {kinds} }} ?t osmkey:name ?name . "
+             f"?t geo:hasGeometry ?tg . ?tg geo:asWKT ?tc }} }} }}")
+    rows = qlever(url, query)
+
+    for element in elements.values():
+        element["towns"] = []
+
+    for row in rows:
+        element = elements.get(element_of(row["o"]["value"]))
+
+        if element is not None:
+            metres = round(float(row["km"]["value"]) * 1000)
+            element["towns"].append([row["name"]["value"], row["kind"]["value"], metres])
+
+    for element in elements.values():
+        element["towns"].sort(key=lambda t: (t[2], t[0]))
+
+    print(f"  {len(rows)} towns near them", file=sys.stderr)
 
 
 def canonical(elements):
@@ -262,6 +303,9 @@ def canonical(elements):
     for element in elements:
         kept = {"type": element["type"], "id": element["id"], "lat": element["lat"], "lon": element["lon"],
                 "tags": element["tags"]}
+
+        if "towns" in element:
+            kept["towns"] = element["towns"]
         lines.append(json.dumps(kept, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
 
     return ("[\n" + ",\n".join(lines) + "\n]\n").encode("utf-8")
