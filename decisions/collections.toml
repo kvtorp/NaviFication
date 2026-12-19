@@ -45,6 +45,7 @@
 #   nearest within towns_within metres, from the map's spatial search
 # entrance_words: words in a light's name that make it a harbour's entrance light, preferred to the nearest
 # merge_within: metres; places of the same name this near are one
+# unindexed_kinds: the kind_words of places seen near alone, found by no name: the anchorages
 
 # The lighthouses and major lights of the world (2026-12-17, the user: "only stuff that actually has lights on"). The
 # Mediterranean of the first night was a limit set by the pilots and charts at hand, not by the use. Taken: what shows
@@ -174,9 +175,10 @@ place_words = [
     "Molo", "Mole", "Moll", "Pier", "Jetty", "Dique", "Diga", "Espigon",
 ]
 
-# The harbours of refuge (the user, 2026-12-18): the marinas and the harbours, as a list of where to go when one must.
-# The anchorages left out (the user, 2026-12-19: "not much point in adding every anchorage"; 3820, 2167 of them
-# without a name). A harbour is given where it is traditionally reported, at its entrance
+# The harbours of refuge (the user, 2026-12-18): the marinas, the harbours and the anchorages, as a list of where to go
+# when one must. The anchorages are seen in Nearby, not looked up by name (the user, 2026-12-19: "not much point in
+# adding every anchorage" to the name index; 3820, 2167 of them without a name): unindexed_kinds. An anchorage has no
+# entrance, and is given where it is (open_kinds). A harbour is given where it is traditionally reported, at its entrance
 # light, even where for reasons of geography that light stands at the start of a channel leading to it: the light of
 # the lights or the navigational lights nearest its middle, within entrance_within, else its middle. Its description
 # says what it is, the first of kind_words its tags have, and its VHF channel and berths where the map knows them.
@@ -192,7 +194,7 @@ place_words = [
 # mark is # (the user, 2026-12-19: icons of their own to come)
 [[collection]]
 name = "harbours"
-title = "the harbours and marinas of the world"
+title = "the harbours, marinas and anchorages of the world"
 label = "Harb"
 mark = "#"
 file = "harbours.bin"
@@ -201,7 +203,7 @@ location_index = "harbours-loc.idx"
 location_lists = "harbours-loc.bin"
 source = "osm_harbours"
 sets = ["sd"]
-seamark_types = ["harbour"]
+seamark_types = ["harbour", "anchorage"]
 structures = false
 tags = ["leisure=marina"]
 same_place = 400
@@ -232,7 +234,10 @@ kind_words = [
     ["seamark:harbour:category=roro", "Port"],
     ["seamark:harbour:category=naval", "Naval port"],
     ["seamark:type=harbour", "Harbour"],
+    ["seamark:type=anchorage", "Anchorage"],
 ]
+open_kinds = ["Anchorage"]
+unindexed_kinds = ["Anchorage"]
 shown_name = ["seamark:name", "name:en", "name", "int_name"]
 index_names = ["seamark:name", "name", "name:en", "int_name", "alt_name", "official_name", "loc_name", "short_name"]
 filler_words = [

@@ -279,6 +279,7 @@ class Collection:
     towns_count: int = 0     # the most towns taken near a place, the nearest
     entrance_words: tuple = ()      # words in a light's name that make it an entrance light, preferred: Bocana, Head
     merge_within: float = 0  # metres: places of the same name this near are one
+    unindexed_kinds: tuple = ()     # the kind_words of places found by no name, seen near alone: Anchorage
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -941,7 +942,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 tuple(entry.get("radio_tags", [])), tuple(entry.get("open_kinds", [])),
                                 entry.get("title", ""), tuple(entry.get("town_kinds", [])),
                                 entry.get("towns_within", 0), entry.get("towns_count", 0),
-                                tuple(entry.get("entrance_words", [])), entry.get("merge_within", 0))
+                                tuple(entry.get("entrance_words", [])), entry.get("merge_within", 0),
+                                tuple(entry.get("unindexed_kinds", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -1028,6 +1030,9 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         if not set(collection.open_kinds) <= {w for _, w in collection.kind_words}:
             problems.append(f"{what}: open_kinds are not among its kind_words")
+
+        if not set(collection.unindexed_kinds) <= {w for _, w in collection.kind_words}:
+            problems.append(f"{what}: unindexed_kinds are not among its kind_words")
 
         if set(collection.left_out_types) & set(collection.seamark_types):
             problems.append(f"{what}: a seamark type both taken and left out")

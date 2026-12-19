@@ -130,7 +130,7 @@ class RealDefinitions(unittest.TestCase):
         harbours = next(c for c in self.definitions.collections if c.name == "harbours")
         self.assertEqual(aids.index, "")
         self.assertEqual((harbours.town_kinds, harbours.merge_within), (("city", "town", "village"), 3000))
-        self.assertNotIn("anchorage", harbours.seamark_types)
+        self.assertEqual(harbours.unindexed_kinds, ("Anchorage",))
         lights_source = self.definitions.sources[lights.light_source]
         self.assertEqual((lights_source.kind, lights_source.collection), ("wikidata", "lights"))
 
