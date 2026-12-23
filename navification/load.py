@@ -280,6 +280,7 @@ class Collection:
     entrance_words: tuple = ()      # words in a light's name that make it an entrance light, preferred: Bocana, Head
     merge_within: float = 0  # metres: places of the same name this near are one
     unindexed_kinds: tuple = ()     # the kind_words of places found by no name, seen near alone: Anchorage
+    description_icons: tuple = ()   # (first words, icon): a place whose description begins so, marked by the icon
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -917,7 +918,8 @@ MARKS = "*+#!%&^~"
 # The device's own glyphs, drawn by the user (2026-12-19), a mark each: their code points, in Unicode's Private Use
 # Area, as no font has them. NaviPuter's tools/make_navi_font.py puts each into the screen font from its
 # assets/<name>.png, 10 by 18 px, white on black; a collection's mark may be one by its name
-ICONS = {"lighthouse": 0xE000, "light": 0xE001, "anchor": 0xE002}
+ICONS = {"lighthouse": 0xE000, "light": 0xE001, "anchor": 0xE002, "cardinal-N": 0xE003, "cardinal-E": 0xE004,
+         "cardinal-S": 0xE005, "cardinal-W": 0xE006}
 
 
 def mark_text(mark):
@@ -953,7 +955,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 entry.get("title", ""), tuple(entry.get("town_kinds", [])),
                                 entry.get("towns_within", 0), entry.get("towns_count", 0),
                                 tuple(entry.get("entrance_words", [])), entry.get("merge_within", 0),
-                                tuple(entry.get("unindexed_kinds", [])))
+                                tuple(entry.get("unindexed_kinds", [])),
+                                tuple(tuple(p) for p in entry.get("description_icons", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -1045,6 +1048,12 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         if not set(collection.unindexed_kinds) <= {w for _, w in collection.kind_words}:
             problems.append(f"{what}: unindexed_kinds are not among its kind_words")
+
+        for pair in collection.description_icons:
+            sound = len(pair) == 2 and isinstance(pair[0], str) and pair[0].strip() == pair[0] != ""
+            if not sound or pair[1] not in ICONS:
+                problems.append(f"{what}: description_icons {list(pair)} is not a description's first words and an "
+                                f"icon of {sorted(ICONS)}")
 
         if set(collection.left_out_types) & set(collection.seamark_types):
             problems.append(f"{what}: a seamark type both taken and left out")

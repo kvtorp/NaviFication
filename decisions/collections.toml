@@ -47,6 +47,9 @@
 # entrance_words: words in a light's name that make it a harbour's entrance light, preferred to the nearest
 # merge_within: metres; places of the same name this near are one
 # unindexed_kinds: the kind_words of places seen near alone, found by no name: the anchorages
+# description_icons: [first words, icon]: a place whose description begins with the words, a space or nothing after,
+#   is marked by the icon instead of the collection's mark: the cardinal marks by their topmarks (the user,
+#   2026-12-23). From the description, which says the quarter already, N card buoy VQ, rather than a field of its own
 
 # The lighthouses and major lights of the world (2026-12-17, the user: "only stuff that actually has lights on"). The
 # Mediterranean of the first night was a limit set by the pilots and charts at hand, not by the use. Taken: what shows
@@ -137,6 +140,9 @@ name = "aids"
 title = "the navigational lights and the cardinal marks of the world"
 label = "Aid"
 mark = "light"
+description_icons = [
+    ["N card", "cardinal-N"], ["E card", "cardinal-E"], ["S card", "cardinal-S"], ["W card", "cardinal-W"],
+]
 file = "aids.bin"
 location_index = "aids-loc.idx"
 location_lists = "aids-loc.bin"

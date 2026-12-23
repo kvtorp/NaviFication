@@ -135,6 +135,7 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual((lights.mark, aids.mark, harbours.mark), ("lighthouse", "light", "anchor"))
         self.assertEqual(mark_text(harbours.mark), "")
         self.assertEqual(mark_text("*"), "*")
+        self.assertIn(("W card", "cardinal-W"), aids.description_icons)
         lights_source = self.definitions.sources[lights.light_source]
         self.assertEqual((lights_source.kind, lights_source.collection), ("wikidata", "lights"))
 
@@ -417,6 +418,10 @@ class BrokenDefinitions(unittest.TestCase):
     def test_mark_of_no_icon(self):
         self.replace("decisions/collections.toml", 'mark = "lighthouse"', 'mark = "tower"')
         self.assert_refused("mark 'tower' is neither")
+
+    def test_description_icon_of_no_icon(self):
+        self.replace("decisions/collections.toml", '["N card", "cardinal-N"]', '["N card", "north"]')
+        self.assert_refused("description_icons ['N card', 'north']")
 
     def test_mark_of_a_letter(self):
         self.replace("decisions/collections.toml", 'mark = "lighthouse"', 'mark = "L"')
