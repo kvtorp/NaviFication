@@ -43,6 +43,8 @@ MADE_BY = ("pipeline", "device")
 # or background information; one the device makes is anything else
 STORAGE = ("master", "disposable", "low_loss", "high_loss", "device", "history", "medium", "background")
 PIPELINE_STORAGE = ("master", "background")
+MEDIA = ("card", "flash")
+SPANS = ("planets", "stars")
 
 # The data set the device keeps in its flash (NaviPuter records.h): background information is never carried by it
 FLASH_SET = "flash"
@@ -126,6 +128,7 @@ class FileType:
     made_by: str
     format: str             # the format's name, "" for a device-only file
     storage: str            # one of STORAGE
+    span: str = ""          # one of SPANS for a master covering a span of its set, "" for one the same in every set
 
 
 @dataclass(frozen=True)
@@ -212,6 +215,19 @@ class DataSet:
     stars_years: int
     copies: int             # how many identical copies of the set are made, each in a numbered folder
     header_copies: int = 0  # how many copies of only the headers, each in a numbered folder in headers/
+    medium: str = ""        # one of MEDIA: where the device keeps the set's copies
+    built_from: str = ""    # the set the device builds this one from, on another medium; "" for none
+
+    def same_span(self, other, span):
+        """Whether this set and other cover the same span of a file following span (FileType.span): its header then the
+        same in both"""
+        if span == "planets":
+            return (self.planets_start, self.planets_years) == (other.planets_start, other.planets_years)
+
+        if span == "stars":
+            return (self.stars_start_year, self.stars_years) == (other.stars_start_year, other.stars_years)
+
+        return True
 
 
 @dataclass(frozen=True)
@@ -416,8 +432,14 @@ def load_file_types(root, problems):
             problems.append(f"file_types.toml: {name}: a background file takes its name from its collection, and only "
                             f"it has none here")
 
+        span = entry.get("span", "")
+
+        if span and (span not in SPANS or storage != "master"):
+            problems.append(f"file_types.toml: {name} follows the span {span!r}: a span is one of {SPANS}, and only a "
+                            f"master's")
+
         names.add(name)
-        active.append(FileType(type_id, name, entry.get("file", ""), made_by, entry.get("format", ""), storage))
+        active.append(FileType(type_id, name, entry.get("file", ""), made_by, entry.get("format", ""), storage, span))
 
     return tuple(sorted(active, key=lambda t: t.id)), tuple(sorted(retired, key=lambda r: r.id))
 
@@ -838,7 +860,11 @@ def load_generation(root, formats, sources, problems):
         stars = entry.get("stars", {})
         data_set = DataSet(entry.get("name", ""), str(planets.get("from", "")), planets.get("years", 0),
                            stars.get("from_year", 0), stars.get("years", 0), entry.get("copies", 0),
-                           entry.get("header_copies", 0))
+                           entry.get("header_copies", 0), entry.get("medium", ""), entry.get("built_from", ""))
+
+        if data_set.medium not in MEDIA:
+            problems.append(f"decisions/generation.toml: set {data_set.name}: medium {data_set.medium!r} is not one of "
+                            f"{MEDIA}")
 
         if not isinstance(data_set.copies, int) or not 1 <= data_set.copies <= MOST_COPIES:
             problems.append(f"decisions/generation.toml: set {data_set.name}: copies {data_set.copies!r} is not 1 to "
@@ -864,6 +890,15 @@ def load_generation(root, formats, sources, problems):
                             f"do not fit the year count (at most {years_limit})")
 
         data_sets.append(data_set)
+
+    by_name = {s.name: s for s in data_sets}
+
+    for data_set in data_sets:
+        source = by_name.get(data_set.built_from)
+
+        if data_set.built_from and (source is None or source.medium == data_set.medium or source.built_from):
+            problems.append(f"decisions/generation.toml: set {data_set.name} is built from {data_set.built_from!r}: "
+                            f"a set built from another is built from one on another medium, not itself built so")
 
     return tuple(data_sets), kernel, load_checks(data.get("checks", {}), problems)
 

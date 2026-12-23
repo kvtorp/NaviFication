@@ -10,6 +10,12 @@
 #   counts its day or year from the start. Where a set has no other copy on its medium to take the header from, these
 #   are what a damaged header is taken from; a few bytes each. Derived files, such as the device's body index, have
 #   neither copies nor header copies: the device rebuilds them from what it carries.
+# medium: where the device keeps the set's copies, "card" or "flash" (the placement, the user, 2026-12-23). The copies
+#   of a medium fail together: only a set on another medium survives losing the card.
+# built_from: the set the device builds this one from, on another medium, every record read and given its place in the
+#   copy (law 3), as on an empty or formatted flash. The pipeline's copies of it are for the first install and
+#   development. A file whose span is the same in both sets (file_types.toml, span) takes its header from the source;
+#   the planets' span of a set built so is the navigator's choice (Flash span).
 
 kernel = "de440"                            # key in sources.toml
 
@@ -33,6 +39,8 @@ star_smoothness = 0.3
 # SD set does.
 [[set]]
 name = "flash"
+medium = "flash"
+built_from = "sd"
 copies = 1                                  # flash holds one copy only
 header_copies = 1                           # its headers, should the card be gone and a header damaged
 planets = { from = "2026-01-01", years = 1 }
@@ -42,6 +50,7 @@ stars = { from_year = 2000, years = 100 }
 # and checked on 2026-12-02. The SD set's start is not fixed: old log books may want years before the flash set's.
 [[set]]
 name = "sd"
+medium = "card"
 copies = 3
 planets = { from = "2025-01-01", years = 11 }
 stars = { from_year = 2000, years = 100 }

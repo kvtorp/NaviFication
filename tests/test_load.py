@@ -71,6 +71,17 @@ class RealDefinitions(unittest.TestCase):
     def test_header_copies(self):
         self.assertEqual({s.name: s.header_copies for s in self.definitions.data_sets}, {"flash": 1, "sd": 0})
 
+    def test_placement(self):
+        sets = {s.name: s for s in self.definitions.data_sets}
+        self.assertEqual({n: (s.medium, s.built_from) for n, s in sets.items()},
+                         {"flash": ("flash", "sd"), "sd": ("card", "")})
+        spans = {t.name: t.span for t in self.definitions.file_types if t.storage == "master"}
+        self.assertEqual(spans, {"SOLAR_EPHEMERIS": "planets", "STAR_CATALOGUE": "", "STAR_POSITIONS": "stars",
+                                 "SOLAR_CATALOGUE": "", "JUPITER_ECLIPSES": "planets"})
+        # The flash set has the card's stars, not its planets
+        self.assertTrue(sets["flash"].same_span(sets["sd"], "stars"))
+        self.assertFalse(sets["flash"].same_span(sets["sd"], "planets"))
+
     def test_checks(self):
         self.assertEqual((self.definitions.checks.series_accuracy, self.definitions.checks.star_smoothness), (1e-7, 0.3))
 
@@ -245,6 +256,22 @@ class BrokenDefinitions(unittest.TestCase):
         self.replace("formats/star_positions.toml", "star_index * header.num_years + year_index",
                      "star_index * header.num_years + year_index + 1")
         self.assert_refused("exactly one key field")
+
+    def test_medium_unknown(self):
+        self.replace("decisions/generation.toml", 'medium = "card"', 'medium = "tape"')
+        self.assert_refused("medium 'tape' is not one of")
+
+    def test_built_from_the_same_medium(self):
+        self.replace("decisions/generation.toml", 'medium = "flash"', 'medium = "card"')
+        self.assert_refused("is built from 'sd'")
+
+    def test_built_from_no_set(self):
+        self.replace("decisions/generation.toml", 'built_from = "sd"', 'built_from = "tape"')
+        self.assert_refused("is built from 'tape'")
+
+    def test_span_of_a_catalogue_is_refused_unknown(self):
+        self.replace("file_types.toml", 'span = "stars"', 'span = "moons"')
+        self.assert_refused("follows the span 'moons'")
 
     def test_too_many_header_copies(self):
         self.replace("decisions/generation.toml", "header_copies = 1 ", "header_copies = 10 ")

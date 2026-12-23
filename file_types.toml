@@ -22,6 +22,10 @@
 #                world's lights (decisions/collections.toml): on the card alone, in every copy of the card's set, checked
 #                and repaired as the masters are; never in the flash. Without the card it is simply not there
 #
+# span, for a master that covers a span of time, the span of its set it follows: "planets" (the set's planets, from and
+# years) or "stars" (its stars). A master without one, as a catalogue, is the same in every set. Where two sets agree on
+# a file's span, its header is the same in both (generation.toml, built_from)
+#
 # A background file takes its name from its collection: its type has no file here
 
 [[type]]
@@ -30,6 +34,7 @@ name = "SOLAR_EPHEMERIS"
 file = "solar.bin"
 made_by = "pipeline"
 storage = "master"
+span = "planets"
 format = "solar_ephemeris"
 
 [[type]]
@@ -46,6 +51,7 @@ name = "STAR_POSITIONS"
 file = "stars.bin"
 made_by = "pipeline"
 storage = "master"
+span = "stars"
 format = "star_positions"
 
 [[type]]
@@ -188,6 +194,7 @@ name = "JUPITER_ECLIPSES"
 file = "eclipses.bin"
 made_by = "pipeline"
 storage = "master"
+span = "planets"
 format = "jupiter_eclipses"
 
 [[type]]
