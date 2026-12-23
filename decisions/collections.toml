@@ -47,6 +47,12 @@
 # entrance_words: words in a light's name that make it a harbour's entrance light, preferred to the nearest
 # merge_within: metres; places of the same name this near are one
 # unindexed_kinds: the kind_words of places seen near alone, found by no name: the anchorages
+# listed_from: the shortest location hash, the widest zoom, at which Nearby lists its places, by what they are for
+#   (the user, 2026-12-23; NaviPuter info/lights.md, "Why the lights disappear when zooming out"): a cell's list at
+#   length n reaches some 2,700 / 2^(n-1) nm, and each length's lists cost about the same, so the widest views are
+#   kept only where they serve. Left out, 1: every length
+# far_points: [latitude, longitude]: the points of the sea farthest from any of its places, from which one is still
+#   listed at listed_from; NaviMeris checks it on every set
 # description_icons: [first words, icon]: a place whose description begins with the words, a space or nothing after,
 #   is marked by the icon instead of the collection's mark: the cardinal marks by their topmarks (the user,
 #   2026-12-23). From the description, which says the quarter already, N card buoy VQ, rather than a field of its own
@@ -140,6 +146,9 @@ name = "aids"
 title = "the navigational lights and the cardinal marks of the world"
 label = "Aid"
 mark = "light"
+# A light or a cardinal mark serves only as far as it is seen, some 20 to 30 nm: listed from length 7, which reaches
+# 42 nm, some 28 where the cells are smallest. Zoomed out further, a mark is noise; lengths 1 to 6 were 44% of the lists
+listed_from = 7
 description_icons = [
     ["N card", "cardinal-N"], ["E card", "cardinal-E"], ["S card", "cardinal-S"], ["W card", "cardinal-W"],
 ]
@@ -202,6 +211,11 @@ name = "harbours"
 title = "the harbours, marinas and anchorages of the world"
 label = "Harb"
 mark = "anchor"
+# The widest zoom at which, from the sea's point farthest from any harbour, one is still listed (the user, 2026-12-23):
+# about 55.5S 131W, 1,806 nm from McMurdo, Rothera and the Pitcairn group alike, lists one at length 2, not at 3;
+# Point Nemo, 1,455 nm from Hanga Piko on Easter Island, too
+listed_from = 2
+far_points = [[-55.5, -131.0], [-48.877, -123.393]]
 file = "harbours.bin"
 index = "harbours.idx"
 location_index = "harbours-loc.idx"

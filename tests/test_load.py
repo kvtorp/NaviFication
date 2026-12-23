@@ -136,6 +136,9 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(mark_text(harbours.mark), "")
         self.assertEqual(mark_text("*"), "*")
         self.assertIn(("W card", "cardinal-W"), aids.description_icons)
+        # Listed from the widest zoom each one's use needs: the lighthouses at every length
+        self.assertEqual((lights.listed_from, aids.listed_from, harbours.listed_from), (1, 7, 2))
+        self.assertIn((-55.5, -131.0), harbours.far_points)
         lights_source = self.definitions.sources[lights.light_source]
         self.assertEqual((lights_source.kind, lights_source.collection), ("wikidata", "lights"))
 
@@ -422,6 +425,10 @@ class BrokenDefinitions(unittest.TestCase):
     def test_description_icon_of_no_icon(self):
         self.replace("decisions/collections.toml", '["N card", "cardinal-N"]', '["N card", "north"]')
         self.assert_refused("description_icons ['N card', 'north']")
+
+    def test_listed_from_beyond_the_hash(self):
+        self.replace("decisions/collections.toml", "listed_from = 7", "listed_from = 17")
+        self.assert_refused("listed_from 17 is not a length of the hash")
 
     def test_mark_of_a_letter(self):
         self.replace("decisions/collections.toml", 'mark = "lighthouse"', 'mark = "L"')

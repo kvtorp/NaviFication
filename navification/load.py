@@ -281,6 +281,8 @@ class Collection:
     merge_within: float = 0  # metres: places of the same name this near are one
     unindexed_kinds: tuple = ()     # the kind_words of places found by no name, seen near alone: Anchorage
     description_icons: tuple = ()   # (first words, icon): a place whose description begins so, marked by the icon
+    listed_from: int = 1     # the shortest location hash its places are listed at in Nearby: the widest zoom its use needs
+    far_points: tuple = ()   # (latitude, longitude): the sea's points farthest from its places, listing one at listed_from
 
     def contains(self, latitude, longitude):
         """Whether a place is inside the area, its edges straight in latitude and longitude; anywhere for the world."""
@@ -956,7 +958,8 @@ def load_collections(root, file_types, data_sets, sources, problems):
                                 entry.get("towns_within", 0), entry.get("towns_count", 0),
                                 tuple(entry.get("entrance_words", [])), entry.get("merge_within", 0),
                                 tuple(entry.get("unindexed_kinds", [])),
-                                tuple(tuple(p) for p in entry.get("description_icons", [])))
+                                tuple(tuple(p) for p in entry.get("description_icons", [])),
+                                entry.get("listed_from", 1), tuple(tuple(p) for p in entry.get("far_points", [])))
         what = f"{where}: {collection.name or '(no name)'}"
 
         if not SNAKE.match(collection.name):
@@ -1048,6 +1051,15 @@ def load_collections(root, file_types, data_sets, sources, problems):
 
         if not set(collection.unindexed_kinds) <= {w for _, w in collection.kind_words}:
             problems.append(f"{what}: unindexed_kinds are not among its kind_words")
+
+        from navification.location_hash import LENGTH
+
+        if not (isinstance(collection.listed_from, int) and 1 <= collection.listed_from <= LENGTH):
+            problems.append(f"{what}: listed_from {collection.listed_from!r} is not a length of the hash, 1 to {LENGTH}")
+
+        for point in collection.far_points:
+            if len(point) != 2 or not -90 <= point[0] <= 90 or not -180 <= point[1] <= 180:
+                problems.append(f"{what}: far_points {list(point)} is not a latitude and a longitude")
 
         for pair in collection.description_icons:
             sound = len(pair) == 2 and isinstance(pair[0], str) and pair[0].strip() == pair[0] != ""
