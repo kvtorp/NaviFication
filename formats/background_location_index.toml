@@ -1,10 +1,31 @@
-# A collection's location index (the user, 2026-12-18, NaviPuter info/lights.md, "The location index"): the
-# autocomplete index's layout, keyed by the location hash instead of a name, made by the pipeline, kept as background
-# information. A vertex is a cell, of as many characters as it is deep; its edges lead on by the next character of the
-# hash. Every vertex but the root holds a list of places, those in the cells its places' quadrants touch
+# A collection's location index (the user, 2026-12-18, NaviPuter info/lights.md, "The location index"): a tree keyed
+# by the location hash, made by the pipeline, kept as background information. A vertex is a cell, of as many
+# characters as it is deep; its edges lead on by the next character of the hash, one for each of the 39 characters,
+# 0 for none. Every vertex but the root holds a list of places, those in the cells its places' quadrants touch
 # (navification.location_hash.quadrant_cells): its value is the first record of its run in the location lists
 # (background_location_lists.toml), flags bit 0 set. Bits 1 to 7 of the flags hold the run's length, 127 for 127 or
 # more. A cell is split into the next character only while its list is longer than the lists' split_above, so a hash
 # followed down the tree as far as it goes stops at the first cell whose places fit on one screen.
+# The name index's layout of before 2026-12-24, kept here: a cell has many children, and Nearby reads them all.
+
 file_type = "BACKGROUND_LOCATION_INDEX"
-same_layout_as = "index"
+
+[constants]
+edges = 39
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "vertex_count", type = "u32" },
+    { name = "match_count", type = "u32" },     # the places listed
+]
+
+[record]
+fields = [
+    { name = "vertex", type = "u32", key = true },
+    { name = "parent", type = "u32" },
+    { name = "flags", type = "u8" },            # bit 0: a list starts at value; bits 1 to 7, its length
+    { name = "value", type = "u32" },
+    { name = "next", type = "u32[edges]" },     # the vertex each character leads to, 0 for none
+]
+index = "vertex"

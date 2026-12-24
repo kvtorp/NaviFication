@@ -29,9 +29,9 @@ class RealDefinitions(unittest.TestCase):
             "routes": (25, 70),
             "observation_plan": (82, 23),
             "jupiter_eclipses": (11, 15),
-            "index": (11, 171),
+            "index": (11, 24),           # 171 before the compact layout, 2026-12-24
             "background_waypoints": (25, 143),
-            "background_index": (11, 171),
+            "background_index": (11, 24),
             "background_location_index": (11, 171),
             "background_location_lists": (11, 11),
             "lunar_plan": (81, 24),
@@ -44,7 +44,8 @@ class RealDefinitions(unittest.TestCase):
         self.assertEqual(formats["background_waypoints"].layout_of, "waypoints")
         self.assertIs(formats["background_waypoints"].record, formats["waypoints"].record)
         self.assertEqual(formats["background_index"].file_type.id, 36)
-        self.assertEqual(formats["index"].record.field("next").dimensions, (39,))
+        self.assertEqual(formats["background_location_index"].record.field("next").dimensions, (39,))
+        self.assertIs(formats["background_index"].record, formats["index"].record)
 
     def test_coefficients_are_three_axes_of_eight(self):
         coefficient = self.definitions.formats["solar_ephemeris"].record.field("coefficient")

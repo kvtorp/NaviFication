@@ -1,8 +1,11 @@
 # The autocomplete index (NaviPuter info/autocomplete-tree.md): a tree of names on file, looked up as they are typed.
-# Each record is a vertex, the place between two characters of a name; its edges lead on by the next character, one
-# edge for each of the 39 characters an index takes (A to Z without case, 0 to 9, - / .), 0 for none, as the root,
-# vertex 0, is never led to. A vertex where a name ends holds the name's value, such as a waypoint's slot. Made by the
-# device for its bodies and its waypoints; a collection's is made by the pipeline in the same layout
+# Each record is a vertex, the place between two characters of a name, led to from its parent by the character in
+# edge, one of the 39 an index takes (A to Z without case, 0 to 9, - / .; Index::getIndexEdge). The compact layout
+# (the user, 2026-12-24): a vertex names its first child and its next sibling, not one link for every character,
+# as most vertices have one child; the siblings run in the order of their characters, so that a lookup stops at the
+# first past the one sought, and the first match below each child comes in order. 0 for none, as the root, vertex 0,
+# is nobody's child or sibling. A vertex where a name ends holds the name's value, such as a waypoint's slot. Made by
+# the device for its bodies and its waypoints; a collection's is made by the pipeline in the same layout
 # (background_index.toml), as it is large.
 
 file_type = "INDEX"
@@ -21,8 +24,10 @@ fields = [
 fields = [
     { name = "vertex", type = "u32", key = true },
     { name = "parent", type = "u32" },
+    { name = "edge", type = "u8" },             # the character from the parent to here; 0 for the root
     { name = "flags", type = "u8" },            # 1: a name ends here, and value holds what it names
     { name = "value", type = "u32" },
-    { name = "next", type = "u32[edges]" },     # the vertex each character leads to, 0 for none
+    { name = "first", type = "u32" },           # the first child, of the lowest character; 0 for none
+    { name = "next", type = "u32" },            # the next sibling, of a higher character; 0 for none
 ]
 index = "vertex"
