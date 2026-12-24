@@ -34,6 +34,8 @@ class RealDefinitions(unittest.TestCase):
             "background_index": (11, 171),
             "background_location_index": (11, 171),
             "background_location_lists": (11, 11),
+            "lunar_plan": (81, 24),
+            "time_log": (17, 89),        # the result log's header, ArchiveHeader
         })
 
     def test_same_layout(self):
@@ -66,6 +68,8 @@ class RealDefinitions(unittest.TestCase):
             "background_index": [],
             "background_location_index": [],
             "background_location_lists": [],
+            "lunar_plan": [],
+            "time_log": [],
         })
 
     def test_header_copies(self):

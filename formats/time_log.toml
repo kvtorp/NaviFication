@@ -1,0 +1,46 @@
+# The time log: every time sight taken, with what the device found from it (NaviPuter info/timekeeping.md). Made on
+# the device, appended to and never rewritten: the history, kept as the result log is, on the card in as many copies
+# as the masters. Written only, for now: the watch's rate over days is for the web view to show. A lunar distance is
+# the one method yet; the Jupiter eclipses may follow, under a method of their own.
+
+file_type = "TIME_LOG"
+
+# As the result log's files: the count of lines committed, then the write mark (NaviPuter records.h, MarkedHeader)
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_lines", type = "u32" },
+    { name = "write_mark_device_high", type = "u16" },
+    { name = "write_mark_device_low", type = "u32" },
+    { name = "write_mark_boot", type = "u32" },
+]
+
+[record]
+fields = [
+    { name = "line", type = "u32", key = true },            # the line's place in the log, from 0
+    { name = "method", type = "u8" },                       # 1 a lunar distance
+    { name = "body", type = "u8" },                         # the Moon's partner, as the device numbers bodies
+    { name = "watch_year", type = "u16" },                  # the watch's time when the sight was taken, as typed
+    { name = "watch_month", type = "u8" },
+    { name = "watch_day", type = "u8" },
+    { name = "watch_hour", type = "u8" },
+    { name = "watch_minute", type = "u8" },
+    { name = "watch_second", type = "u8" },
+    { name = "measured", type = "f64", unit = "radians" },  # the sextant's reading, as typed
+    { name = "index_correction", type = "f64", unit = "radians" },  # added to the reading: the index error turned over
+    { name = "place_source", type = "u8" },                 # 1 the origin, 2 the destination, 3 the fix, 4 a waypoint
+    { name = "place_name", type = "ascii[16]" },
+    { name = "latitude", type = "f64", unit = "degrees" },  # geodetic, the place the sight was reduced from
+    { name = "longitude", type = "f64", unit = "degrees" },
+    { name = "outcome", type = "u8" },                      # 0 found; 1 a body not placed, 2 too slow, 3 not found
+    { name = "found_year", type = "u16" },                  # UTC, the time found; zero without one
+    { name = "found_month", type = "u8" },
+    { name = "found_day", type = "u8" },
+    { name = "found_hour", type = "u8" },
+    { name = "found_minute", type = "u8" },
+    { name = "found_second", type = "u8" },
+    { name = "far_limb", type = "u8" },                     # 1: measured to the Moon's far limb, 0: the near
+    { name = "rate", type = "f64", unit = "radians per second" },  # of the distance at the time found, signed
+    { name = "position_seconds", type = "f64", unit = "seconds" },  # the time's shift for the place 10 nm off
+]
+index = "line"

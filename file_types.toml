@@ -238,6 +238,24 @@ made_by = "pipeline"
 storage = "background"
 format = "background_location_lists"
 
+# The pairs the navigator means to take lunar distances to (formats/lunar_plan.toml)
+[[type]]
+id = 39
+name = "LUNAR_PLAN"
+file = "lunar-plan.bin"
+made_by = "device"
+storage = "disposable"
+format = "lunar_plan"
+
+# Every time sight with its outcome (formats/time_log.toml), a history file at the result log's places
+[[type]]
+id = 40
+name = "TIME_LOG"
+file = "times.bin"
+made_by = "device"
+storage = "history"
+format = "time_log"
+
 [[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"

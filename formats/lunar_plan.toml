@@ -1,0 +1,38 @@
+# The lunar plan: the bodies the navigator means to take a lunar distance to, in order (NaviPuter, Ortho > Time >
+# Lunar plan; info/timekeeping.md, "Lunar distances"). Made on the device, one file, disposable: a new plan replaces
+# it. A lunar distance needs the time and the place, so the plan always has them: those it was made for, now at the
+# origin when there is one. Each pair keeps what the device found of it then: the limb, the distance and its rate.
+
+file_type = "LUNAR_PLAN"
+
+# The last three fields are the write mark of the device's own files (NaviPuter records.h, MarkedHeader): the device
+# and boot of the last write, in the ten bytes before the checksum
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_pairs", type = "u32" },
+    { name = "year", type = "u16" },                        # UTC
+    { name = "month", type = "u8" },
+    { name = "day", type = "u8" },
+    { name = "hour", type = "u8" },
+    { name = "minute", type = "u8" },
+    { name = "second", type = "u8" },
+    { name = "place_source", type = "u8" },                 # 1 the origin, 2 the destination, 3 the fix, 4 a waypoint
+    { name = "place_name", type = "ascii[16]" },            # the waypoint's name, as it was then
+    { name = "latitude", type = "f64", unit = "degrees" },  # geodetic
+    { name = "longitude", type = "f64", unit = "degrees" },
+    { name = "location", type = "f64[3]" },                 # earth-fixed geocentric unit vector
+    { name = "write_mark_device_high", type = "u16" },
+    { name = "write_mark_device_low", type = "u32" },
+    { name = "write_mark_boot", type = "u32" },
+]
+
+[record]
+fields = [
+    { name = "order", type = "u32", key = true },           # the pair's place in the plan, from 0
+    { name = "body", type = "u8" },                         # as the device numbers them: solar 0 to 7, star n 128 + n
+    { name = "far_limb", type = "u8" },                     # 1: the Moon's far limb is the bright one, 0: the near
+    { name = "distance", type = "f64", unit = "radians" },  # as the sextant reads it, at the plan's time
+    { name = "rate", type = "f64", unit = "radians per second" },  # of the distance then, signed: growing positive
+]
+index = "order"
