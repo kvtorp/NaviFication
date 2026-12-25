@@ -2,7 +2,8 @@
 # navification.fetch downloads each one into a local cache once, and refuses a file whose size or SHA-256 differs.
 # Which version of a source was used is therefore part of the definitions.
 #
-# The hashes are of the copies used for the card files of 2026-12-02, and of jup365 for the eclipses of 2026-12-11.
+# The hashes are of the copies used for the card files of 2026-12-02, of jup365 for the eclipses of 2026-12-11, and of
+# the magnetic model of 2026-12-25.
 
 [de440]
 file = "de440.bsp"
@@ -57,3 +58,12 @@ file = "wikidata-lights-{date}.json"
 url = "https://www.wikidata.org/w/api.php"
 collection = "lights"
 kind = "wikidata"
+
+# The World Magnetic Model 2025 (NOAA NCEI and the British Geological Survey), its coefficients and test values in one
+# archive, for the magnetic variation (decisions/magnetic.toml). In the public domain. The link is the one NOAA's
+# download page gives after its voluntary survey (ncei.noaa.gov/products/world-magnetic-model/wmm-coefficients).
+[wmm2025]
+file = "WMM2025COF.zip"
+url = "https://www.ncei.noaa.gov/sites/default/files/2024-12/WMM2025COF.zip"
+size = 42887
+sha256 = "2e76569370d081f2cd7919490218bd094ca9afde347b198eff5621e0af460d03"

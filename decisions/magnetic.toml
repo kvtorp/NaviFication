@@ -1,0 +1,25 @@
+# The magnetic model the card's magnetic.bin is made from (formats/magnetic_model.toml), for the variation of a place
+# (NaviPuter info/magnetic.md, the user, 2026-12-25: the variation from a model, the chart's as its check).
+#
+# source: the key in sources.toml of the model's archive, NOAA's World Magnetic Model, in the public domain ("The WMM
+#   source code is in the public domain and not licensed or under copyright", ncei.noaa.gov/products/world-magnetic-model).
+# coefficients, test_values: the files in the archive, the Gauss coefficients and NOAA's test values, the field at 100
+#   places and dates, which the pipeline and the device check themselves against.
+# reference_radius: km, the radius of the geomagnetic reference sphere, as the WMM technical report gives it; the
+#   coefficient file does not say it.
+# valid_years: the model's span from its epoch, which the coefficient file does not say either: "WMM is valid for five
+#   years from the 'Model Epoch'" (NOAA).
+# test_field: nT, how far the field X, Y, Z made from the file may stray from NOAA's test values. They are printed to
+#   1e-6 nT; the coefficients to 0.1 nT, in f64 exactly enough.
+# blackout_h, caution_h: nT. Near the magnetic poles the horizontal field is weak and the compass unreliable: below
+#   blackout_h (NOAA's Blackout Zone) a compass is not to be trusted at all, below caution_h (its Caution Zone) with
+#   care. The device says so beside the variation.
+
+source = "wmm2025"
+coefficients = "WMM2025COF/WMM.COF"
+test_values = "WMM2025COF/WMM2025_TestValues.txt"
+reference_radius = 6371.2
+valid_years = 5.0
+test_field = 0.001
+blackout_h = 2000.0
+caution_h = 6000.0

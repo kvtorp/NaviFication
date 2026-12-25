@@ -207,6 +207,19 @@ class Eclipses:
 
 
 @dataclass(frozen=True)
+class Magnetic:
+    """The magnetic model the card's magnetic.bin is made from (decisions/magnetic.toml)."""
+    source: str             # the source key of the model's archive
+    coefficients: str       # the coefficient file in the archive
+    test_values: str        # NOAA's test values in the archive
+    reference_radius: float     # km
+    valid_years: float      # the model's span from its epoch
+    test_field: float       # nT: how far the field may stray from the test values
+    blackout_h: float       # nT: the horizontal field below which a compass is not to be trusted, and with care
+    caution_h: float
+
+
+@dataclass(frozen=True)
 class DataSet:
     name: str
     planets_start: str      # ISO date, 1 January
@@ -357,6 +370,7 @@ class Definitions:
     asterisms: tuple = field(default=())
     eclipses: Eclipses = field(default=None)
     collections: tuple = field(default=())
+    magnetic: Magnetic = field(default=None)
 
     def file_type(self, name):
         return next((t for t in self.file_types if t.name == name), None)
@@ -946,6 +960,41 @@ def load_sources(root, problems):
     return sources
 
 
+# ************** The magnetic model
+
+def load_magnetic(root, formats, sources, problems):
+    where = "decisions/magnetic.toml"
+    data = read_toml(os.path.join(root, "decisions", "magnetic.toml"), problems)
+
+    def positive(key):
+        value = data.get(key)
+        sound = isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+
+        if not sound:
+            problems.append(f"{where}: {key} {value!r} is not a positive number")
+
+        return float(value) if sound else 1.0
+
+    if "magnetic_model" not in formats:
+        problems.append(f"{where}: there is no format magnetic_model for the file it makes")
+
+    if data.get("source") not in sources:
+        problems.append(f"{where}: source {data.get('source')!r} is not a source in sources.toml")
+
+    for key in ("coefficients", "test_values"):
+        if not isinstance(data.get(key), str) or not data.get(key):
+            problems.append(f"{where}: {key} names no file in the source's archive")
+
+    magnetic = Magnetic(data.get("source", ""), data.get("coefficients", ""), data.get("test_values", ""),
+                        positive("reference_radius"), positive("valid_years"), positive("test_field"),
+                        positive("blackout_h"), positive("caution_h"))
+
+    if not magnetic.blackout_h < magnetic.caution_h:
+        problems.append(f"{where}: blackout_h {magnetic.blackout_h} is not below caution_h {magnetic.caution_h}")
+
+    return magnetic
+
+
 # ************** Collections
 
 # The marks a collection's places may have in a list of places of every kind (NaviPuter Nearby, Find): plain on the
@@ -1207,12 +1256,13 @@ def load(root=ROOT):
     asterisms = load_asterisms(root, problems)
     eclipses = load_eclipses(root, formats, sources, problems)
     collections = load_collections(root, file_types, data_sets, sources, problems)
+    magnetic = load_magnetic(root, formats, sources, problems)
 
     if problems:
         raise DefinitionError(problems)
 
     return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources, checks,
-                       revision_of(root), asterisms, eclipses, collections)
+                       revision_of(root), asterisms, eclipses, collections, magnetic)
 
 
 if __name__ == "__main__":
@@ -1221,7 +1271,7 @@ if __name__ == "__main__":
           f"({len(loaded.retired)} retired), {len(loaded.formats)} formats, {len(loaded.bodies)} bodies, "
           f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources, "
           f"{len(loaded.asterisms)} asterisms, {len(loaded.eclipses.moons)} moons of Jupiter, "
-          f"{len(loaded.collections)} collections")
+          f"{len(loaded.collections)} collections, the magnetic model from {loaded.magnetic.source}")
 
     for loaded_format in loaded.formats.values():
         print(f"  {loaded_format.name}: type {loaded_format.file_type.id}, header {loaded_format.header.size} bytes, "

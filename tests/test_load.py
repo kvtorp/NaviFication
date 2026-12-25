@@ -36,6 +36,7 @@ class RealDefinitions(unittest.TestCase):
             "background_location_lists": (11, 11),
             "lunar_plan": (81, 24),
             "time_log": (17, 89),        # the result log's header, ArchiveHeader
+            "magnetic_model": (42, 38),
         })
 
     def test_same_layout(self):
@@ -71,6 +72,7 @@ class RealDefinitions(unittest.TestCase):
             "background_location_lists": [],
             "lunar_plan": [],
             "time_log": [],
+            "magnetic_model": [],
         })
 
     def test_header_copies(self):
@@ -82,7 +84,8 @@ class RealDefinitions(unittest.TestCase):
                          {"flash": ("flash", "sd"), "sd": ("card", "")})
         spans = {t.name: t.span for t in self.definitions.file_types if t.storage == "master"}
         self.assertEqual(spans, {"SOLAR_EPHEMERIS": "planets", "STAR_CATALOGUE": "", "STAR_POSITIONS": "stars",
-                                 "SOLAR_CATALOGUE": "", "JUPITER_ECLIPSES": "planets"})
+                                 "SOLAR_CATALOGUE": "", "JUPITER_ECLIPSES": "planets",
+                                 "MAGNETIC_MODEL": ""})
         # The flash set has the card's stars, not its planets
         self.assertTrue(sets["flash"].same_span(sets["sd"], "stars"))
         self.assertFalse(sets["flash"].same_span(sets["sd"], "planets"))
@@ -127,6 +130,12 @@ class RealDefinitions(unittest.TestCase):
                          [(1, "Io", 501), (2, "Europa", 502), (3, "Ganymede", 503), (4, "Callisto", 504)])
         self.assertEqual(self.definitions.formats["jupiter_eclipses"].constants,
                          {"moon_bits": 15, "reappears_bit": 16})
+
+    def test_magnetic(self):
+        magnetic = self.definitions.magnetic
+        self.assertEqual((magnetic.source, magnetic.reference_radius, magnetic.valid_years), ("wmm2025", 6371.2, 5.0))
+        self.assertLess(magnetic.blackout_h, magnetic.caution_h)
+        self.assertEqual(self.definitions.file_type("MAGNETIC_MODEL").storage, "master")
 
     def test_collections(self):
         lights = next(c for c in self.definitions.collections if c.name == "lights")
@@ -353,6 +362,18 @@ class BrokenDefinitions(unittest.TestCase):
     def test_eclipse_kernel_unknown(self):
         self.replace("decisions/eclipses.toml", 'kernel = "jup365"', 'kernel = "jup999"')
         self.assert_refused("is not a source")
+
+    def test_magnetic_source_unknown(self):
+        self.replace("decisions/magnetic.toml", 'source = "wmm2025"', 'source = "wmm1990"')
+        self.assert_refused("is not a source")
+
+    def test_magnetic_zones_reversed(self):
+        self.replace("decisions/magnetic.toml", "caution_h = 6000.0", "caution_h = 1000.0")
+        self.assert_refused("is not below caution_h")
+
+    def test_magnetic_radius_left_out(self):
+        self.replace("decisions/magnetic.toml", "reference_radius = 6371.2\n", "")
+        self.assert_refused("reference_radius None is not a positive number")
 
     def test_unknown_model(self):
         self.replace("decisions/stars.toml", 'model = "alpha_centauri"', 'model = "beta_centauri"')

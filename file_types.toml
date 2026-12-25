@@ -256,6 +256,16 @@ made_by = "device"
 storage = "history"
 format = "time_log"
 
+# The model of the Earth's magnetic field, for the variation of a place (formats/magnetic_model.toml,
+# decisions/magnetic.toml). The same in every set: it has a span of its own, the model's, not a set's
+[[type]]
+id = 41
+name = "MAGNETIC_MODEL"
+file = "magnetic.bin"
+made_by = "pipeline"
+storage = "master"
+format = "magnetic_model"
+
 [[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"

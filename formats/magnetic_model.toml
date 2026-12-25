@@ -1,0 +1,35 @@
+# The Earth's main magnetic field as a spherical harmonic model, for the magnetic variation (declination) of a place:
+# the World Magnetic Model, NOAA and the British Geological Survey, its Gauss coefficients and their yearly change
+# (decisions/magnetic.toml). The variation at a place and date follows from these alone, by the model's own equations
+# (WMM technical report): the coefficients at the date are g + g_dot (t - epoch), and the same for h.
+#
+# One record for each degree n and order m, 1 <= n <= degree, 0 <= m <= n, n the slower: order is
+# n (n + 1) / 2 + m - 1, so that a record's n and m give its place as well as its order does. h is 0 for m = 0.
+#
+# A newer model is a new file of the same type, its epoch later: the device takes the copy whose epoch is the latest,
+# and makes its other copies again from it (NaviPuter info/magnetic.md).
+
+file_type = "MAGNETIC_MODEL"
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "model", type = "ascii[12]" },                     # the model's name as its coefficient file has it, "WMM-2025"
+    { name = "epoch", type = "f64", unit = "years" },           # decimal year, the coefficients' date
+    { name = "valid_until", type = "f64", unit = "years" },     # decimal year, the end of the span the model is made for
+    { name = "reference_radius", type = "f64", unit = "km" },   # the radius of the geomagnetic reference sphere
+    { name = "degree", type = "u8" },                           # the highest degree n
+    { name = "num_coefficients", type = "u16" },                # the records, degree (degree + 3) / 2
+]
+
+[record]
+fields = [
+    { name = "order", type = "u16", key = true },
+    { name = "n", type = "u8" },
+    { name = "m", type = "u8" },
+    { name = "g", type = "f64", unit = "nT" },
+    { name = "h", type = "f64", unit = "nT" },
+    { name = "g_dot", type = "f64", unit = "nT/yr" },
+    { name = "h_dot", type = "f64", unit = "nT/yr" },
+]
+index = "order"
