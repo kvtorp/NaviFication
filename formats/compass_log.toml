@@ -1,0 +1,44 @@
+# The compass log: what the boat's steering compass has been compared with, each observation a compass heading and a
+# bearing it is checked against (NaviPuter info/magnetic.md, "The compass error observation"). The deviation curve is
+# fitted to the observations in use; it is derived, and not kept. Made on the device; high loss, as a swing of the
+# compass costs an evening of stars: on the card and in the flash, merged as the waypoints are when the card comes from
+# another device, by each observation's identity, only adding and updating, never deleting.
+#
+# The deviation of an observation is reference - compass - variation, east positive, for either kind:
+# - 1, a deviation card's entry: reference is the magnetic heading the card gives, the compass heading plus its
+#   deviation, and variation is 0. No body, time or place.
+# - 2, a body steered towards (todo 3.3): reference is the body's true azimuth, variation the variation, both as the
+#   device found them at the time and place, so that the observation stands alone, without the ephemeris of its date.
+#
+# The write mark of the device's own files ends the header (NaviPuter records.h, MarkedHeader).
+
+file_type = "COMPASS_LOG"
+
+[header]
+fields = [
+    { name = "file_type", type = "u8" },
+    { name = "num_observations", type = "u32" },
+    { name = "write_mark_device_high", type = "u16" },
+    { name = "write_mark_device_low", type = "u32" },
+    { name = "write_mark_boot", type = "u32" },
+]
+
+[record]
+fields = [
+    { name = "slot", type = "u32", key = true },            # the observation's place in the log, from 0
+    { name = "creator_device_high", type = "u16" },         # the device that made it, its boot then, and the count
+    { name = "creator_device_low", type = "u32" },          # of observations made in that boot: the same observation
+    { name = "creator_boot", type = "u32" },                # on every device
+    { name = "creator_sequence", type = "u16" },
+    { name = "version", type = "u32" },                     # raised at every change; in a merge the higher wins
+    { name = "kind", type = "u8" },                         # 1 a deviation card's entry, 2 a body steered towards
+    { name = "used", type = "u8" },                         # 1 in the curve, 0 left out by the navigator
+    { name = "compass", type = "f64", unit = "degrees" },   # the compass heading, as read
+    { name = "reference", type = "f64", unit = "degrees" }, # the bearing it is checked against: magnetic, or true
+    { name = "variation", type = "f64", unit = "degrees" }, # east positive, between the reference and magnetic
+    { name = "body", type = "u8" },                         # the body, as the device numbers bodies; 255 for none
+    { name = "julian_date", type = "f64", unit = "days" },  # UTC, when; 0 for a card's entry
+    { name = "latitude", type = "f64", unit = "degrees" },  # geodetic, where; 0 for a card's entry
+    { name = "longitude", type = "f64", unit = "degrees" },
+]
+index = "slot"

@@ -37,6 +37,7 @@ class RealDefinitions(unittest.TestCase):
             "lunar_plan": (81, 24),
             "time_log": (17, 89),        # the result log's header, ArchiveHeader
             "magnetic_model": (42, 38),
+            "compass_log": (17, 73),
         })
 
     def test_same_layout(self):
@@ -73,6 +74,7 @@ class RealDefinitions(unittest.TestCase):
             "lunar_plan": [],
             "time_log": [],
             "magnetic_model": [],
+            "compass_log": [],
         })
 
     def test_header_copies(self):

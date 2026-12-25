@@ -266,6 +266,16 @@ made_by = "pipeline"
 storage = "master"
 format = "magnetic_model"
 
+# What the boat's compass has been compared with (formats/compass_log.toml): high loss, a swing of the compass costing
+# an evening of stars
+[[type]]
+id = 42
+name = "COMPASS_LOG"
+file = "compass.bin"
+made_by = "device"
+storage = "high_loss"
+format = "compass_log"
+
 [[type]]
 id = 100
 retired = "body.idx before its header kept the count of matches; superseded by 101"
