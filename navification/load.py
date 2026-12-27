@@ -371,6 +371,7 @@ class Definitions:
     eclipses: Eclipses = field(default=None)
     collections: tuple = field(default=())
     magnetic: Magnetic = field(default=None)
+    reading: tuple = field(default=())
 
     def file_type(self, name):
         return next((t for t in self.file_types if t.name == name), None)
@@ -386,6 +387,43 @@ def read_toml(path, problems):
 
 
 # ************** File types
+
+@dataclass(frozen=True)
+class Reading:
+    """Text for people on the card alone, of no file type (file_types.toml, reading)."""
+    folder: str             # under the card's navi folder
+    files: tuple            # names, "*.txt" for any of that ending, "<collection>.csv" for each collection's
+    made_by: str            # "pipeline" or "build"
+
+
+READING_MADE_BY = ("pipeline", "build")
+
+
+def load_reading(root, problems):
+    data = read_toml(os.path.join(root, "file_types.toml"), problems)
+    reading = []
+    folders = set()
+
+    for entry in data.get("reading", []):
+        folder = entry.get("folder", "")
+        files = entry.get("files", [])
+        made_by = entry.get("made_by", "")
+
+        if not folder or folder.startswith("/") or ".." in folder.split("/") or folder in folders:
+            problems.append(f"file_types.toml: reading folder {folder!r} is empty, absolute, climbs out or is given "
+                            f"twice")
+
+        if not files or not all(isinstance(f, str) and f and "/" not in f for f in files):
+            problems.append(f"file_types.toml: reading {folder}: files is a list of names, none with a folder")
+
+        if made_by not in READING_MADE_BY:
+            problems.append(f"file_types.toml: reading {folder} is made by {made_by!r}, not one of {READING_MADE_BY}")
+
+        folders.add(folder)
+        reading.append(Reading(folder, tuple(files), made_by))
+
+    return tuple(reading)
+
 
 def load_file_types(root, problems):
     data = read_toml(os.path.join(root, "file_types.toml"), problems)
@@ -1257,12 +1295,13 @@ def load(root=ROOT):
     eclipses = load_eclipses(root, formats, sources, problems)
     collections = load_collections(root, file_types, data_sets, sources, problems)
     magnetic = load_magnetic(root, formats, sources, problems)
+    reading = load_reading(root, problems)
 
     if problems:
         raise DefinitionError(problems)
 
     return Definitions(root, file_types, retired, formats, bodies, stars, data_sets, kernel, sources, checks,
-                       revision_of(root), asterisms, eclipses, collections, magnetic)
+                       revision_of(root), asterisms, eclipses, collections, magnetic, reading)
 
 
 if __name__ == "__main__":
@@ -1271,7 +1310,8 @@ if __name__ == "__main__":
           f"({len(loaded.retired)} retired), {len(loaded.formats)} formats, {len(loaded.bodies)} bodies, "
           f"{len(loaded.stars)} stars, {len(loaded.data_sets)} data sets, {len(loaded.sources)} sources, "
           f"{len(loaded.asterisms)} asterisms, {len(loaded.eclipses.moons)} moons of Jupiter, "
-          f"{len(loaded.collections)} collections, the magnetic model from {loaded.magnetic.source}")
+          f"{len(loaded.collections)} collections, the magnetic model from {loaded.magnetic.source}, "
+          f"{len(loaded.reading)} folders of reading on the card")
 
     for loaded_format in loaded.formats.values():
         print(f"  {loaded_format.name}: type {loaded_format.file_type.id}, header {loaded_format.header.size} bytes, "

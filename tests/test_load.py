@@ -139,6 +139,13 @@ class RealDefinitions(unittest.TestCase):
         self.assertLess(magnetic.blackout_h, magnetic.caution_h)
         self.assertEqual(self.definitions.file_type("MAGNETIC_MODEL").storage, "master")
 
+    def test_reading(self):
+        reading = {r.folder: r for r in self.definitions.reading}
+        self.assertEqual(set(reading), {"licenses", "licenses/firmware"})
+        self.assertEqual(reading["licenses"].made_by, "pipeline")
+        self.assertIn("<collection>.csv", reading["licenses"].files)
+        self.assertEqual(reading["licenses/firmware"].made_by, "build")
+
     def test_collections(self):
         lights = next(c for c in self.definitions.collections if c.name == "lights")
         self.assertEqual((lights.file, lights.index, lights.sets, lights.structures),
@@ -243,6 +250,14 @@ class BrokenDefinitions(unittest.TestCase):
     def test_unknown_storage(self):
         self.replace("file_types.toml", 'storage = "low_loss"\n', 'storage = "precious"\n')
         self.assert_refused("not one of")
+
+    def test_reading_folder_climbing_out(self):
+        self.replace("file_types.toml", 'folder = "licenses/firmware"', 'folder = "../licenses"')
+        self.assert_refused("climbs out")
+
+    def test_reading_made_by_nobody(self):
+        self.replace("file_types.toml", 'made_by = "build"', 'made_by = "hand"')
+        self.assert_refused("not one of ('pipeline', 'build')")
 
     def test_device_file_kept_as_a_master(self):
         self.replace("file_types.toml", 'storage = "disposable"\n', 'storage = "master"\n')

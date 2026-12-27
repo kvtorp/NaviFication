@@ -27,6 +27,12 @@
 # a file's span, its header is the same in both (generation.toml, built_from)
 #
 # A background file takes its name from its collection: its type has no file here
+#
+# reading, below the types: text for people, not the device's, such as the licences (the user, 2026-12-27: classified,
+# even if the class says it is none of the device's). No type id and no header: never checked, never repaired, never in
+# the flash, which is for what navigation needs. On the card alone, where the web view shows it and a laptop reads it;
+# a card without it navigates as well. made_by is "pipeline" (NaviMeris) or "build" (NaviPuter's, from its
+# repository); files are names, * any name of that ending, <collection> each collection's name
 
 [[type]]
 id = 1
@@ -287,3 +293,20 @@ file = "body.idx"
 made_by = "device"
 storage = "disposable"
 format = "index"
+
+
+# ************** Reading: text for people, on the card alone (see the head of this file)
+
+# The collections' data as CSV with their attribution and the ODbL's text, as the licence asks of a derived database
+# given out (decisions/collections.toml)
+[[reading]]
+folder = "licenses"
+files = ["README.txt", "odbl-1.0.txt", "<collection>.csv"]
+made_by = "pipeline"
+
+# The licences of everything in NaviPuter's firmware, its licenses/ folder: carried by the release and the source
+# rather than inside the firmware (the user, 2026-12-27), and on the card for the web view
+[[reading]]
+folder = "licenses/firmware"
+files = ["README.md", "*.txt"]
+made_by = "build"
